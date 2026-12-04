@@ -171,6 +171,52 @@ function reportFlakes(appName, reportFile) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Browser setup for the E2E step.                                       */
+/* ------------------------------------------------------------------ */
+
+// `npx playwright install --with-deps chromium` used to run as one captured
+// command. On 2026-12-04 it sat silent for 17, 20 and 23 minutes on three CI
+// legs whose suites take one to four, once with the browser cache already
+// restored, so the time went to the OS-package half (`apt-get`), and nothing in
+// the log could say so. It is now two visible commands, and only the
+// OS-package one carries a time limit.
+export const BROWSER_DEPS_TIMEOUT_MS = 5 * 60 * 1000;
+
+/**
+ * Decide which browser the E2E step uses. Pure: every effect is injected, so
+ * the order of decisions is self-tested without spawning anything.
+ *
+ * @param {{
+ *   installBrowser: () => { ok: boolean },                    download the pinned build
+ *   installDeps: () => { ok: boolean, timedOut?: boolean },   OS packages (apt), time-limited
+ *   probe: () => boolean,                                     does the pinned build launch?
+ *   findSystemChromium: () => string | null | undefined,
+ *   log: (line: string) => void,
+ * }} effects
+ * @returns {Record<string, string>} env for the Playwright step: empty for the
+ *   pinned browser, or `HARNESS_CHROMIUM_PATH` for a system Chromium.
+ */
+export function planBrowserSetup({ installBrowser, installDeps, probe, findSystemChromium, log }) {
+  if (installBrowser().ok) {
+    const deps = installDeps();
+    if (deps.ok) return {};
+    const why = deps.timedOut ? `timed out after ${BROWSER_DEPS_TIMEOUT_MS / 60000} minutes` : 'failed';
+    if (probe()) {
+      log(`OS-package install ${why}. The pinned browser launches, so the run continues without those packages (fonts may differ).`);
+      return {};
+    }
+    log(`OS-package install ${why} and the pinned browser does not launch.`);
+  }
+  const found = findSystemChromium();
+  if (found) {
+    log(`Playwright's pinned browser is not usable here; falling back to ${found}`);
+    return { HARNESS_CHROMIUM_PATH: found };
+  }
+  log('Playwright could not set up a browser and no system Chromium was found.');
+  return {};
+}
+
+/* ------------------------------------------------------------------ */
 /* Single-app gate. Runs the full suite for one app and reports.         */
 /* ------------------------------------------------------------------ */
 
@@ -201,27 +247,29 @@ function runAppGate(appName, { skipE2e, skipAudit }) {
   ];
 
   function resolveBrowsers() {
-    const install = run('npx playwright install --with-deps chromium', { capture: true, allowFail: true });
-    if (install.ok) return {};
-    const found = SYSTEM_CHROMIUM.find((p) => p && existsSync(p));
-    if (found) {
-      console.log(`${C.yellow}  Playwright could not install its pinned browser; falling back to ${found}${C.reset}`);
-      return { HARNESS_CHROMIUM_PATH: found };
-    }
-    console.log(`${C.yellow}  Playwright could not install a browser and no system Chromium was found.${C.reset}`);
-    return {};
+    return planBrowserSetup({
+      installBrowser: () => run('npx playwright install chromium', { allowFail: true }),
+      installDeps: () => run('npx playwright install-deps chromium', { allowFail: true, timeoutMs: BROWSER_DEPS_TIMEOUT_MS }),
+      probe: () => run(
+        `node -e "require('@playwright/test').chromium.launch().then((b) => b.close()).catch(() => process.exit(1))"`,
+        { capture: true, allowFail: true, timeoutMs: 60_000 },
+      ).ok,
+      findSystemChromium: () => SYSTEM_CHROMIUM.find((p) => p && existsSync(p)),
+      log: (line) => console.log(`${C.yellow}  ${line}${C.reset}`),
+    });
   }
 
   // --- step runner -----------------------------------------------------------
-  function run(command, { capture = false, allowFail = false, env = {} } = {}) {
+  function run(command, { capture = false, allowFail = false, env = {}, timeoutMs } = {}) {
     const r = spawnSync(command, {
       cwd: appPath, shell: true,
       stdio: capture ? 'pipe' : 'inherit',
       env: { ...process.env, ...env },
+      timeout: timeoutMs,
     });
     const ok = r.status === 0;
     if (!ok && capture && !allowFail && r.stdout) process.stdout.write(r.stdout.toString());
-    return { ok, status: r.status, stdout: capture && r.stdout ? r.stdout.toString() : '' };
+    return { ok, status: r.status, timedOut: r.error?.code === 'ETIMEDOUT', stdout: capture && r.stdout ? r.stdout.toString() : '' };
   }
 
   const results = [];
