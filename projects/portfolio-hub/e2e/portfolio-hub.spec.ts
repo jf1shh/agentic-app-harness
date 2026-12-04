@@ -93,7 +93,7 @@ test.describe('BDD Spec: Master Portfolio Showcase Hub Portal', () => {
     // Then it reveals the real pipeline steps (each citing a real source path) and the eval methodology
     await expect(mlDetails.locator('.code-block')).toBeVisible();
     await expect(mlDetails.locator('.code-block-path').first()).toContainText('projects/legal-financial-rag/');
-    await expect(mlDetails.locator('.code-block')).toContainText('promptfoo');
+    await expect(mlDetails.locator('.code-block')).toContainText('run under Vitest');
   });
 
   test('Given the Case Studies section, When expanding a guardrail-backed case study, Then reveal its root cause, fix, and the real guardrail that enforces it', async ({ page }) => {
