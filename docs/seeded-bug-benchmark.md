@@ -13,33 +13,41 @@ which gates went red. The results are committed in
 
 ## Current result
 
-Run at `3278f7c` (master with #422 and #423 merged) on Node 22, 35 seeds, every gate green on
-the unmodified tree. The first run, at `cd48c22`, gave the same numbers:
+Run at `93064ac` on Node 22, 35 seeds, every gate green on the unmodified tree. That commit adds
+tests for the two real gaps the first run found (see below):
 
 <!-- doc-claim: cmd="node scripts/seeded-bug-benchmark.mjs --rate" -->
-Overall catch rate: **88.6%** (31 of 35 seeds stopped by at least one blocking gate).
+Overall catch rate: **94.3%** (33 of 35 seeds stopped by at least one blocking gate).
 
 | Seeds | Count | Caught | Rate |
 | --- | ---: | ---: | ---: |
 | Guardrail lessons (one per `GUARDRAILS` entry) | 10 | 10 | 100% |
 | PR #41 (§9) | 3 | 3 | 100% |
-| September 6 review fixes, each reverted | 13 | 10 | 76.9% |
+| September 6 review fixes, each reverted | 13 | 12 | 92.3% |
 | Other LEARN lessons | 9 | 8 | 88.9% |
-| **All** | **35** | **31** | **88.6%** |
+| **All** | **35** | **33** | **94.3%** |
 
 The headline needs two qualifiers:
 
-- **Harness tier alone: 57.1%.** The static gates and the script self-tests caught 20 of the 35
-  seeds. The other 11 were caught only by an app's own `tsc` or Vitest suite. The scan that
+- **Harness tier alone: 60%.** The static gates and the script self-tests caught 21 of the 35
+  seeds. The other 12 were caught only by an app's own `tsc` or Vitest suite. The scan that
   printed "0 findings" (`harness-status.mjs --gate`) caught 11 seeds: the 10 guardrail seeds and
   PR #41's tautological tripwire. It caught none of the 13 September bugs. Most of the safety
   comes from the per-app tests written with each fix, not from the scan.
-- **Excluding guardrail seeds: 84%.** The guardrails were designed around these exact lines,
+- **Excluding guardrail seeds: 92%.** The guardrails were designed around these exact lines,
   so they are expected to catch them. The 25 other seeds give the fairer number.
 
-Catches per gate (a seed can be caught by more than one): Vitest 12, `harness-status --gate` 11,
-script self-tests 5, `tsc` 3, loop-stats 2, guardrail-integrity 2, and 1 each for learn,
+Catches per gate (a seed can be caught by more than one): Vitest 13, `harness-status --gate` 11,
+script self-tests 6, `tsc` 3, loop-stats 2, guardrail-integrity 2, and 1 each for learn,
 doc-claims, peer-consistency, lockfile-pins, enum-blast-radius and secrets.
+
+### History
+
+| Commit | Caught | Rate | Change |
+| --- | ---: | ---: | --- |
+| `cd48c22` | 31/35 | 88.6% | First run |
+| `3278f7c` | 31/35 | 88.6% | Master with #422 and #423; `check-lockfile-pins` measured |
+| `93064ac` | 33/35 | 94.3% | Tests added for the two gaps below |
 
 ## What it missed
 
@@ -47,11 +55,15 @@ doc-claims, peer-consistency, lockfile-pins, enum-blast-radius and secrets.
 | --- | --- |
 | `sept-elder-unreadable-plan-overwritten` | The guard lives in `app/page.tsx`. Only `e2e/storage-recovery.spec.ts` exercises it, and Playwright is not measured here. |
 | `lesson-pagehide-flush-removed` | Same shape: the `pagehide` flush lives in `app/page.tsx`, so only a browser test could see it. |
-| `sept-recipe-seed-array-shared` | **A real gap.** The September fix copies the seed data before returning it, but no unit test fails when `parseStored` returns the shared seed array. |
-| `sept-audit-failure-exit-zero` | **A real gap.** `security-smoke.test.mjs` covers the report text and JSON, but not `main()`'s exit code. A smoke run where every audit failed would exit 0. |
 
-The last two are follow-up work: each needs a test that fails on its seed. They are left
-unfixed here so this change records the gates as they are now.
+The first run also missed two seeds that turned out to be real test gaps. Both now fail a test:
+
+- `sept-recipe-seed-array-shared`: the September fix copies Smart Recipe's seed data before
+  returning it, but no test failed when `parseStored` returned the shared seed array.
+  `data.test.ts` now mutates a returned inventory and checks the next read.
+- `sept-audit-failure-exit-zero`: `security-smoke.test.mjs` covered the report text and JSON but
+  not the exit code, so a run where every audit failed exited 0. The exit status now comes from
+  `exitCodeFor()`, which has its own tests.
 
 ## What is and isn't measured
 
