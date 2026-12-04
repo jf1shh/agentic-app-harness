@@ -48,7 +48,7 @@ const RAW_PROJECTS: ProjectItem[] = [
         { label: 'BM25 (k1=1.5, b=0.75) blended with cosine similarity over local embeddings via a tunable hybridWeight', sourcePath: 'projects/legal-financial-rag/src/lib/rag/vectorEngine.ts' },
         { label: 'Query processor resolves top-K citations, synthesizes a grounded answer, and stamps the result with a SHA-256 audit hash', sourcePath: 'projects/legal-financial-rag/src/lib/rag/queryProcessor.ts' },
       ],
-      evalMethod: 'promptfoo retrieval-precision eval against a golden query set — gates CI on hit rate@K ≥ 90% and MRR ≥ 0.75, deterministic and LLM-free',
+      evalMethod: 'Retrieval-precision eval run under Vitest against a golden query set — gates CI on hit rate@K ≥ 90% and MRR ≥ 0.75, deterministic and LLM-free',
     },
   },
   {

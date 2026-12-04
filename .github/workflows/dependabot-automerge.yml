@@ -1,21 +1,28 @@
 name: Dependabot auto-merge
 
 # Merges Dependabot's grouped minor/patch PRs (branch contains "/minor-patch")
-# once the CI workflow below has passed on that exact commit. Major bumps,
-# security-only PRs and anything ungrouped stay open for a human.
+# once BOTH the per-app suites (Harness Testing Suite) and the harness gates
+# (SDD Sentinel) have passed on that exact commit. Major bumps, security-only
+# PRs and anything ungrouped stay open for a human.
 # workflow_run is used instead of `gh pr merge --auto` because auto-merge needs
 # branch protection with required checks, which free private repos don't have:
 # without it, --auto would merge before CI finished.
 # Owner decision 2026-10-14 (run clean: no Dependabot backlog).
+#
+# It used to wait on the Harness Testing Suite alone, so a PR the Sentinel had
+# failed (a package.json bump with no lockfile change, say) could still merge
+# and turn the gate red on master for everyone. Either workflow finishing now
+# triggers this job, and it merges only when the other has succeeded too.
 
 on:
   workflow_run:
-    workflows: ["Harness Testing Suite"]
+    workflows: ["Harness Testing Suite", "SDD Sentinel (Spec & Quality Gate)"]
     types: [completed]
 
 permissions:
   contents: write
   pull-requests: write
+  actions: read # gh run list, to read the other workflow's result
 
 jobs:
   merge:
@@ -37,4 +44,12 @@ jobs:
           pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,headRefOid,author \
             --jq ".[] | select(.headRefOid == \"$SHA\" and (.author.login | test(\"dependabot\"))) | .number")
           if [ -z "$pr" ]; then echo "No open Dependabot PR at $SHA; nothing to merge."; exit 0; fi
+          for wf in "Harness Testing Suite" "SDD Sentinel (Spec & Quality Gate)"; do
+            result=$(gh run list -R "$REPO" --commit "$SHA" --workflow "$wf" --event pull_request \
+              --limit 1 --json conclusion --jq '.[0].conclusion // "missing"')
+            if [ "$result" != "success" ]; then
+              echo "\"$wf\" is \"$result\" at $SHA; not merging. This job runs again when it completes."
+              exit 0
+            fi
+          done
           gh pr merge "$pr" -R "$REPO" --squash --delete-branch --match-head-commit "$SHA"

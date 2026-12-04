@@ -36,7 +36,7 @@ jobs:
 
       # The harness gates (self-test, learn, verify) and validate-specs are static
       # analyzers — no install needed. Only the RAG retrieval-precision gate needs
-      # deps (promptfoo + zod), so install just that one app. The full per-app test
+      # deps (vitest + the app's own), so install just that one app. The full per-app test
       # suite runs in parallel in the Harness Testing Suite workflow (ci.yml) — this
       # job deliberately does not duplicate it.
       - name: Review regression checks
@@ -317,6 +317,10 @@ jobs:
       - name: Lockfile-Pins Gate (an app's pinned version is the version that installs)
         shell: pwsh
         run: node ./scripts/check-lockfile-pins.mjs
+
+      - name: RAG Gate Self-Test (verify the verifier)
+        shell: pwsh
+        run: node ./scripts/rag-eval-gate.test.mjs
 
       - name: RAG Retrieval-Precision Gate (LexiVault, deterministic/no-LLM)
         shell: pwsh

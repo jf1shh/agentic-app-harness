@@ -28,7 +28,7 @@ function Show-Help {
   Write-Host "  verify            - Verify gate: guardrail self-test + lesson traceability + blocking findings" -ForegroundColor Gray
   Write-Host "  learn             - Learn gate: enforce Lesson <-> Guardrail traceability in AGENTS.md" -ForegroundColor Gray
   Write-Host "  history [record]  - Learn signal: report promotion candidates / never-fired guardrails, or --record this commit's snapshot" -ForegroundColor Gray
-  Write-Host "  rag-eval          - RAG gate: deterministic retrieval-precision eval (promptfoo) for LexiVault" -ForegroundColor Gray
+  Write-Host "  rag-eval          - RAG gate: deterministic retrieval hit-rate eval for LexiVault" -ForegroundColor Gray
   Write-Host "  clean             - Clean build caches and test reports across all projects" -ForegroundColor Gray
   Write-Host "  scaffold <name>   - Scaffold a new app specification and project boilerplate" -ForegroundColor Gray
   Write-Host "  mobile <appName>  - Build & sync Capacitor native Android assets for an app" -ForegroundColor Gray

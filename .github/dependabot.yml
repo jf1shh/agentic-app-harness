@@ -1,32 +1,23 @@
 version: 2
 updates:
-  # No root `directory: "/"` npm entry, deliberately. For an npm workspace,
-  # Dependabot's root directive auto-expands to every workspace member —
-  # which duplicates the six per-app entries below rather than adding
-  # coverage. Verified, not assumed: a prior root entry produced PRs like
-  # "bump next from 16.3.0 to 16.3.1" touching elder-care-planner,
-  # smart-recipe-app, and travel-packing-app's package.json in one PR, while
-  # each of those apps' own per-app entry opened an *identical* PR for the
-  # same file. Removing the root entry loses proposals only for the root
-  # package.json's own narrow devDependency (onnxruntime-web) and the
-  # `overrides` block (sharp, adm-zip, xcode>uuid) — those move rarely and
-  # deliberately (the overrides exist for CVE patches, see PR #182/#278) and
-  # are easy to track by hand; that's a small trade against eliminating
-  # duplicate PRs across five dependency families and all six apps.
+  # One root entry, deliberately, and no per-app `directories`. For an npm
+  # workspace, Dependabot's root directive expands to every workspace member
+  # AND updates the one shared root package-lock.json. A per-app directory
+  # cannot see that lockfile (it lives above the directory), so every PR it
+  # opened changed package.json files only: #383, #387, #411 and #420 all
+  # touch zero lockfile lines, while the root-run security PRs (#409, #418)
+  # carry package.json and package-lock.json together. A package.json bump
+  # with no lockfile change is exactly what check-lockfile-pins.mjs blocks.
   #
-  # 2026-10-14 (owner: run clean, no backlog): the six per-app entries became one
-  # entry with `directories`, so limits and groups are shared. Routine minor and
-  # patch bumps land as one grouped PR per app per week, and
-  # dependabot-automerge.yml merges those once CI passes. Major version bumps
-  # get no routine PRs (security updates still arrive); take majors deliberately.
+  # History: a root entry and six per-app entries once coexisted and opened
+  # duplicate PRs (the same `next` bump from both). The fix on 2026-10-14 kept
+  # the per-app side; this keeps the root side instead, for the reason above.
+  # Groups and limits are unchanged: routine minor and patch bumps land as one
+  # grouped PR per week, and dependabot-automerge.yml merges it once CI and the
+  # Sentinel pass. Major version bumps get no routine PRs (security updates
+  # still arrive); take majors deliberately.
   - package-ecosystem: "npm"
-    directories:
-      - "/projects/mood-diner"
-      - "/projects/portfolio-hub"
-      - "/projects/travel-packing-app"
-      - "/projects/smart-recipe-app"
-      - "/projects/legal-financial-rag"
-      - "/projects/elder-care-planner"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -43,6 +34,14 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # 0.5.x peers on eslint ^9 || ^10; the three Vite apps are on eslint 8.
+      # A 0.x "minor" is breaking, so the major-ignore above does not catch it,
+      # and this one bump failed `npm install` (ERESOLVE) for the whole weekly
+      # group every week from 2026-10-14: #384, #388, #394, #396, #401, #407,
+      # #411 and #420 were all opened and none merged. Remove when those apps
+      # move to eslint 9.
+      - dependency-name: "eslint-plugin-react-refresh"
+        versions: [">=0.5.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

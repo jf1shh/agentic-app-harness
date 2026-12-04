@@ -86,6 +86,36 @@ advisory hits across the six per-app audits, mostly transitive dev tooling); `np
 `eslint-visitor-keys`, `gcp-metadata`) that the new gate deliberately does not judge;
 `harness-history.json` has had no `--record` since August 23; six Dependabot PRs are open.
 
+## Dependency backlog and advisory triage — 2026-12-04
+
+Branch `claude/project-thread-v2mawd` (second PR from it; #422 is merged). Lessons:
+`a-grouped-dependency-pr-fails-as-a-unit.md` and `count-what-a-dev-dependency-brings-with-it.md`
+(62 lessons now).
+
+- **promptfoo is gone** (owner decision, this date). `scripts/rag-eval-gate.mjs` runs
+  `projects/legal-financial-rag/eval/retrieval.eval.ts` under Vitest and scores the ranks
+  itself; scoring is self-tested in `scripts/rag-eval-gate.test.mjs`. Same golden set, formula
+  and floors; 20/20 and MRR 1.000 before and after. Lockfile: 1,737 → 1,143 entries.
+- **Advisories: 40 → 13, critical 5 → 0.** In-range transitive patches via `npm update <name>
+  --package-lock-only`; LexiVault moved from zod 3.25.76 to 4.6.7. Remaining high: `tar` 7.x
+  under `@capacitor/cli` (no Capacitor release takes tar 8, including 9.0.0, so Dependabot's tar
+  update will keep reporting `security_update_not_possible`) and zod 3 nested under
+  `@imgly/background-removal` (latest is 1.7.0; it validates only its own config, see the lesson).
+- **Dependabot**: one root `directory: "/"` instead of six per-app directories, so PRs carry the
+  lockfile; `eslint-plugin-react-refresh >=0.5.0` ignored until the Vite apps reach eslint 9;
+  auto-merge now needs the Sentinel as well as the app suites. **Not yet observed**: the first
+  Monday run under the new config. Check that the grouped PR touches `package-lock.json`.
+
+How-to worth keeping: `npm audit fix` and bulk `npm update` fail on this tree (`ERESOLVE` from
+the `@imgly/background-removal` ↔ `onnxruntime-web` peer pin); update one package per command.
+A half-installed `node_modules` makes `npm update --package-lock-only` crash with
+`Cannot read properties of null (reading 'edgesOut')`; delete it first. Deleting an entry from
+the lockfile by hand and re-running `npm install --package-lock-only` does **not** re-resolve a
+transitive dependency; it silently drops it.
+
+Open: the ten moderate advisories (typescript-eslint 7 on the eslint-8 apps, Stryker's
+minimatch); moving the Vite apps to eslint 9; Node 20 is past end of life and CI still pins it.
+
 ## Seeded-bug benchmark — 2026-12-04
 
 Branch `claude/project-thread-ep6qo1`. New informational tool `scripts/seeded-bug-benchmark.mjs`
