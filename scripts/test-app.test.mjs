@@ -11,7 +11,7 @@
 // Zero dependencies; run with:
 //   node scripts/test-app.test.mjs
 
-import { affectedApps, summarizePlaywrightReport } from './test-app.mjs';
+import { affectedApps, planBrowserSetup, summarizePlaywrightReport } from './test-app.mjs';
 import { readFileSync } from 'node:fs';
 
 let failures = 0;
@@ -125,6 +125,51 @@ ok(
   const s = summarizePlaywrightReport({});
   ok(s.flaky === 0 && s.expected === 0 && s.flakyTests.length === 0,
     'Given an empty report, Then every count is 0');
+}
+
+/* ---- planBrowserSetup: a stalled OS-package install must not hold the suite --- */
+// The effects (download, apt, launch probe, system lookup) are injected, so the
+// order of decisions is pinned down without spawning anything. Each fake
+// records that it ran.
+{
+  const setup = ({ browser = { ok: true }, deps = { ok: true }, launches = false, system = null }) => {
+    const calls = [];
+    const logs = [];
+    const env = planBrowserSetup({
+      installBrowser: () => { calls.push('browser'); return browser; },
+      installDeps: () => { calls.push('deps'); return deps; },
+      probe: () => { calls.push('probe'); return launches; },
+      findSystemChromium: () => { calls.push('system'); return system; },
+      log: (line) => logs.push(line),
+    });
+    return { env, calls, logs: logs.join('\n') };
+  };
+
+  const clean = setup({});
+  ok(eq(clean.env, {}) && eq(clean.calls, ['browser', 'deps']) && clean.logs === '',
+    'Given both installs succeed, When planned, Then the pinned browser is used with no probe and no warning');
+
+  const stalled = setup({ deps: { ok: false, timedOut: true }, launches: true, system: '/usr/bin/google-chrome' });
+  ok(eq(stalled.env, {}) && eq(stalled.calls, ['browser', 'deps', 'probe']),
+    'Given the OS-package install times out but the pinned browser launches, Then the pinned browser is still used');
+  ok(/timed out/.test(stalled.logs) && /without/.test(stalled.logs),
+    'Given that timeout, Then the log says it timed out and that the run continues without those packages');
+
+  const failed = setup({ deps: { ok: false, timedOut: false }, launches: true });
+  ok(eq(failed.env, {}) && /failed/.test(failed.logs) && !/timed out/.test(failed.logs),
+    'Given the OS-package install fails outright, Then the log says failed, not timed out');
+
+  const unusable = setup({ deps: { ok: false, timedOut: true }, launches: false, system: '/usr/bin/google-chrome' });
+  ok(eq(unusable.env, { HARNESS_CHROMIUM_PATH: '/usr/bin/google-chrome' }) && eq(unusable.calls, ['browser', 'deps', 'probe', 'system']),
+    'Given the packages are missing and the pinned browser cannot launch, Then it falls back to the system Chromium');
+
+  const offline = setup({ browser: { ok: false }, system: '/opt/pw-browsers/chromium' });
+  ok(eq(offline.env, { HARNESS_CHROMIUM_PATH: '/opt/pw-browsers/chromium' }) && eq(offline.calls, ['browser', 'system']),
+    'Given the browser download fails, Then OS packages are not attempted and the system Chromium is used');
+
+  const nothing = setup({ browser: { ok: false } });
+  ok(eq(nothing.env, {}) && /no system Chromium/.test(nothing.logs),
+    'Given no download and no system Chromium, Then the env is empty and the log says so');
 }
 
 /* ---- summary ---------------------------------------------------------------- */

@@ -116,6 +116,20 @@ transitive dependency; it silently drops it.
 Open: the ten moderate advisories (typescript-eslint 7 on the eslint-8 apps, Stryker's
 minimatch); moving the Vite apps to eslint 9; Node 20 is past end of life and CI still pins it.
 
+## CI browser setup stall — 2026-12-04
+
+`scripts/test-app.mjs` ran `npx playwright install --with-deps chromium` captured and with no
+time limit; it sat silent for 17, 20 and 23 minutes on three CI legs (once with the browser
+cache restored). It is now `playwright install chromium` then `playwright install-deps
+chromium`, both printed, the second limited to five minutes. On a timeout the runner probes
+whether the pinned browser launches and continues with it, with a warning. Decision order:
+`planBrowserSetup`, self-tested in `scripts/test-app.test.mjs`. Lesson:
+`a-captured-command-with-no-time-limit-turns-a-stall-into-silence.md` (63 lessons now).
+
+**Not established**: why `apt-get` stalls. The next slow run will show it, because the output
+is in the log now. If a run continues after a timeout, fonts installed by `install-deps` may be
+absent for that run; watch for layout or contrast failures that appear only on such runs.
+
 ## Seeded-bug benchmark — 2026-12-04
 
 Branch `claude/project-thread-ep6qo1`. New informational tool `scripts/seeded-bug-benchmark.mjs`

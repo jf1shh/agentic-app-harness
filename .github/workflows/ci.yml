@@ -98,8 +98,10 @@ jobs:
       # Playwright's browser download (the install step took ~19s per leg on the last master run)
       # is the same bytes every time for a given Playwright version, so it is
       # cached under that exact pinned version. test-app.mjs still runs
-      # `playwright install --with-deps`: on a hit it finds the browser present
-      # and only installs the OS packages, which live outside the cache.
+      # `playwright install chromium` (a no-op on a hit) and then
+      # `playwright install-deps chromium` for the OS packages, which live
+      # outside the cache. That second command is time-limited there, because
+      # it is the one that stalled for up to 23 minutes with the cache restored.
       - name: Resolve Playwright version
         if: steps.changed.outputs.run == 'true'
         id: playwright
