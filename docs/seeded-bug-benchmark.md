@@ -13,7 +13,8 @@ which gates went red. The results are committed in
 
 ## Current result
 
-Run at `cd48c22` on Node 22, 35 seeds, every gate green on the unmodified tree:
+Run at `3278f7c` (master with #422 and #423 merged) on Node 22, 35 seeds, every gate green on
+the unmodified tree. The first run, at `cd48c22`, gave the same numbers:
 
 <!-- doc-claim: cmd="node scripts/seeded-bug-benchmark.mjs --rate" -->
 Overall catch rate: **88.6%** (31 of 35 seeds stopped by at least one blocking gate).
@@ -38,7 +39,7 @@ The headline needs two qualifiers:
 
 Catches per gate (a seed can be caught by more than one): Vitest 12, `harness-status --gate` 11,
 script self-tests 5, `tsc` 3, loop-stats 2, guardrail-integrity 2, and 1 each for learn,
-doc-claims, peer-consistency, enum-blast-radius and secrets.
+doc-claims, peer-consistency, lockfile-pins, enum-blast-radius and secrets.
 
 ## What it missed
 
@@ -55,7 +56,7 @@ unfixed here so this change records the gates as they are now.
 ## What is and isn't measured
 
 Measured: `harness-status --gate`, `harness-learn`, `check-doc-claims --gate`,
-`check-loop-stats`, `check-peer-consistency`, the diff-shaped `check-enum-blast-radius`,
+`check-loop-stats`, `check-peer-consistency`, `check-lockfile-pins`, the diff-shaped `check-enum-blast-radius`,
 `check-guardrail-integrity` and `check-secrets` (against the seed commit, empty PR body), the
 self-test of any `scripts/*.mjs` a seed touches, and `npx tsc --noEmit` plus `npx vitest run` in
 each app a seed touches.

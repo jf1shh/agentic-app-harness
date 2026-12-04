@@ -91,7 +91,7 @@ advisory hits across the six per-app audits, mostly transitive dev tooling); `np
 Branch `claude/project-thread-ep6qo1`. New informational tool `scripts/seeded-bug-benchmark.mjs`
 re-introduces 35 known bugs (one per guardrail, PR #41, each September 6 fix reverted, other
 LEARN lessons) one at a time in a throwaway worktree and records which gate catches each. Result
-at `cd48c22`: 31/35 caught (88.6%); harness tier alone 57.1%; the `harness-status` scan alone
+at `3278f7c` (and `cd48c22`): 31/35 caught (88.6%); harness tier alone 57.1%; the `harness-status` scan alone
 caught none of the 13 September bugs. Details and misses: `docs/seeded-bug-benchmark.md`. CI runs
 only the self-test, which rejects a hand-edited rate or a catalog seed with no recorded result.
 
