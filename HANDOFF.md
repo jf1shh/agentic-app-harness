@@ -152,3 +152,14 @@ Follow-up (same branch, after #424 merged): tests now cover the two real gaps th
 (Smart Recipe handing out the shared seed array; `security-smoke` exiting 0 when every audit
 failed, now via `exitCodeFor()`). Rate is 33/35 (94.3%). The two remaining misses are E2E-only
 (`app/page.tsx` in elder-care-planner); Playwright is not measured by the benchmark.
+
+## Dev-loop shortcuts — 2026-12-04
+
+Branch `claude/project-thread-20w2yo`. `scripts/run-self-tests.mjs` finds and runs every
+`scripts/*.test.mjs` in parallel with a per-file time limit; the SDD Sentinel now calls it in one
+step instead of listing self-tests one step each. That list had missed 9 of 31 files
+(harness-learn, emit-tasks, token-budget, harness-doctor, run-mutation, harness-status-rdjson,
+generate-context-digest, emit-github-issues, fix-repowise-mcp-paths), which now run on every PR.
+`scripts/pr-check.mjs` runs the Sentinel's eight diff-shaped checks locally against a draft body;
+its self-test fails if that list drifts from the workflow. Root `npm run` shortcuts are listed in
+`docs/harness-commands.md`.

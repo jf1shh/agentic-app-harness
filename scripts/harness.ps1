@@ -26,6 +26,8 @@ function Show-Help {
   Write-Host "  status            - Sense layer: scan all apps, write harness-status.json + report" -ForegroundColor Gray
   Write-Host "  tasks             - Propose layer: generate agent work orders under tasks/ from findings" -ForegroundColor Gray
   Write-Host "  verify            - Verify gate: guardrail self-test + lesson traceability + blocking findings" -ForegroundColor Gray
+  Write-Host "  selftest          - Run every scripts/*.test.mjs self-test in parallel" -ForegroundColor Gray
+  Write-Host "  pr-check [body]   - Run CI's diff-shaped PR checks locally (optional draft PR body file)" -ForegroundColor Gray
   Write-Host "  learn             - Learn gate: enforce Lesson <-> Guardrail traceability in AGENTS.md" -ForegroundColor Gray
   Write-Host "  history [record]  - Learn signal: report promotion candidates / never-fired guardrails, or --record this commit's snapshot" -ForegroundColor Gray
   Write-Host "  rag-eval          - RAG gate: deterministic retrieval hit-rate eval for LexiVault" -ForegroundColor Gray
@@ -76,6 +78,20 @@ switch ($Command.ToLower()) {
     & node "$PSScriptRoot\check-doc-claims.test.mjs"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & node "$PSScriptRoot\check-doc-claims.mjs" --gate
+    exit $LASTEXITCODE
+  }
+
+  "selftest" {
+    Write-Host "Running every harness self-test..." -ForegroundColor Cyan
+    & node "$PSScriptRoot\run-self-tests.mjs"
+    exit $LASTEXITCODE
+  }
+
+  "pr-check" {
+    Write-Host "Running CI's diff-shaped PR checks locally..." -ForegroundColor Cyan
+    $prArgs = @("$PSScriptRoot\pr-check.mjs", "--fetch")
+    if ($Target) { $prArgs += @("--body-file", $Target) }
+    & node @prArgs
     exit $LASTEXITCODE
   }
 

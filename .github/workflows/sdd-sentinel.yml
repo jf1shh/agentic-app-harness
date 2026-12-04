@@ -39,18 +39,14 @@ jobs:
       # deps (vitest + the app's own), so install just that one app. The full per-app test
       # suite runs in parallel in the Harness Testing Suite workflow (ci.yml) — this
       # job deliberately does not duplicate it.
-      - name: Review regression checks
-        run: |
-          node scripts/security-smoke.test.mjs
-          node scripts/release-metadata.test.mjs
-          node scripts/serve-dist.test.mjs
-
-      # Seeded-bug benchmark: the run itself needs installed app deps and takes
-      # minutes, so it stays a manual, informational command. Its scoring core
-      # and the committed catch-rate file are cheap to check, and are checked:
-      # a hand-edited rate or a catalog seed with no recorded result fails here.
-      - name: Seeded-Bug Benchmark Self-Test (verify the catch-rate record)
-        run: node scripts/seeded-bug-benchmark.test.mjs
+      # Every scripts/*.test.mjs ("verify the verifier"), found by name and run in
+      # parallel with a time limit per file. Listing them one step each meant a
+      # new self-test ran in CI only if someone also added a step; nine had been
+      # missed. None of them needs installed deps. The seeded-bug benchmark's
+      # self-test (scoring core + committed catch-rate record) and test-app's
+      # --changed mapping are among them.
+      - name: Harness Self-Tests (every scripts/*.test.mjs)
+        run: node scripts/run-self-tests.mjs
 
       - name: Install RAG eval dependencies
         shell: pwsh
@@ -58,78 +54,6 @@ jobs:
           Push-Location projects/legal-financial-rag
           npm install --include=dev
           Pop-Location
-
-      - name: Harness Guardrail Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/harness-status.test.mjs
-
-      - name: Blast-Radius Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-enum-blast-radius.test.mjs
-
-      - name: Doc-Claims Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-doc-claims.test.mjs
-
-      - name: Guardrail-Integrity Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-guardrail-integrity.test.mjs
-
-      - name: Harness History Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/harness-history.test.mjs
-
-      - name: Secret-Scanning Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-secrets.test.mjs
-
-      # test-app.mjs is the authoritative per-app gate (ci.yml runs the full
-      # suite with no --changed). Its --changed diff-to-app mapping is the only
-      # pure logic in it and is never exercised by ci.yml, so it gets the same
-      # "verify the verifier" treatment as the other gates.
-      - name: Test-App Self-Test (verify the --changed mapping)
-        shell: pwsh
-        run: node ./scripts/test-app.test.mjs
-
-      - name: Loop-Stats Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-loop-stats.test.mjs
-
-      - name: Peer-Consistency Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-peer-consistency.test.mjs
-
-      - name: Lockfile-Pins Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-lockfile-pins.test.mjs
-
-      - name: Containment Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-containment.test.mjs
-
-      - name: Diff-Size Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-diff-size.test.mjs
-
-      - name: Instruction-Tamper Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-instruction-tamper.test.mjs
-
-      - name: Spec-Ordering Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-spec-ordering.test.mjs
-
-      - name: README-Freshness Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-readme-freshness.test.mjs
-
-      - name: Dependency-Audit Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/check-dependency-audit.test.mjs
-
-      - name: Git-Hooks Installer Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/install-git-hooks.test.mjs
 
       # Blocks a PR that widens a z.enum without opening every consumer of the
       # inferred type (.agents/AGENTS.md §9.2). The PR body is passed in because
@@ -317,10 +241,6 @@ jobs:
       - name: Lockfile-Pins Gate (an app's pinned version is the version that installs)
         shell: pwsh
         run: node ./scripts/check-lockfile-pins.mjs
-
-      - name: RAG Gate Self-Test (verify the verifier)
-        shell: pwsh
-        run: node ./scripts/rag-eval-gate.test.mjs
 
       - name: RAG Retrieval-Precision Gate (LexiVault, deterministic/no-LLM)
         shell: pwsh
