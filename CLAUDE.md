@@ -149,6 +149,10 @@ node scripts/generate-context-digest.test.mjs  # self-test the digest generation
 node scripts/emit-github-issues.mjs       # propose (alternate output): findings -> tasks/issues.json
 node scripts/emit-github-issues.mjs --upload  # also print the gh CLI bulk-upload loop
 node scripts/emit-github-issues.test.mjs  # self-test the issue-shaping logic
+node scripts/seeded-bug-benchmark.mjs     # informational: re-inject each known bug, record which gate
+                                           # catches it -> docs/seeded-bug-benchmark.json (catch rate)
+node scripts/seeded-bug-benchmark.mjs --check  # every seed still applies to the tree?
+node scripts/seeded-bug-benchmark.test.mjs  # self-test the scoring + committed results (runs in CI)
 ```
 
 Mutation testing (`run-mutation.mjs`), the dependency-vulnerability audit
