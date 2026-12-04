@@ -1,0 +1,77 @@
+name: Harness History Ledger
+
+# Records one harness-history snapshot per push to master, so the Learn step's
+# promotion analysis (a 10-commit clean streak) gets data without anyone
+# remembering to run `--record`. Before this, the ledger held 4 runs in four
+# months and no rule could ever reach the streak.
+#
+# Where it writes: master is PR-only (ruleset: pull request + required checks),
+# so a bot commit there would be refused, and a PR per push would be noise.
+# The ledger lives on its own unprotected `harness-history` branch instead,
+# holding a single file. The harness-history.json committed on master is the
+# seed the ledger started from. To read the live ledger locally, see the header
+# of scripts/harness-history.mjs.
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+# One writer at a time, and never cancel a queued record: each run appends a
+# different commit, so dropping one would leave a gap in the streak.
+concurrency:
+  group: harness-history-ledger
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    name: Record harness history
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      # The ledger file is kept outside the working tree while recording, so the
+      # checkout stays clean and the run is keyed to this commit, not to 'dirty'.
+      - name: Load ledger
+        run: |
+          LEDGER="$RUNNER_TEMP/harness-history.json"
+          if git ls-remote --exit-code --heads origin harness-history >/dev/null; then
+            git fetch --depth=1 origin harness-history
+            git show FETCH_HEAD:harness-history.json > "$LEDGER"
+            echo "exists=true" >> "$GITHUB_ENV"
+          else
+            cp harness-history.json "$LEDGER"
+            echo "exists=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Record this commit
+        run: node scripts/harness-history.mjs --record --report --file="$RUNNER_TEMP/harness-history.json"
+
+      - name: Push ledger
+        run: |
+          LEDGER_DIR="$RUNNER_TEMP/ledger"
+          if [ "$exists" = "true" ]; then
+            git worktree add -B harness-history "$LEDGER_DIR" FETCH_HEAD
+          else
+            git worktree add --orphan -b harness-history "$LEDGER_DIR"
+          fi
+          cp "$RUNNER_TEMP/harness-history.json" "$LEDGER_DIR/harness-history.json"
+          cd "$LEDGER_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add harness-history.json
+          if git diff --cached --quiet; then
+            echo "Ledger unchanged."
+            exit 0
+          fi
+          git commit -m "harness-history: record ${GITHUB_SHA::12}"
+          git push origin harness-history

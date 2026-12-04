@@ -1,0 +1,107 @@
+{
+  "suites": [
+    {
+      "title": "e2e/a.spec.js",
+      "file": "e2e/a.spec.js",
+      "line": 0,
+      "specs": [
+        {
+          "title": "always fails",
+          "file": "e2e/a.spec.js",
+          "line": 6,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "unexpected",
+              "results": [
+                {
+                  "retry": 0,
+                  "status": "failed"
+                },
+                {
+                  "retry": 1,
+                  "status": "failed"
+                },
+                {
+                  "retry": 2,
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "skipped one",
+          "file": "e2e/a.spec.js",
+          "line": 7,
+          "tests": [
+            {
+              "projectName": "chromium",
+              "status": "skipped",
+              "results": [
+                {
+                  "retry": 0,
+                  "status": "skipped"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "suites": [
+        {
+          "title": "Given a flaky thing",
+          "file": "e2e/a.spec.js",
+          "line": 2,
+          "specs": [
+            {
+              "title": "When retried Then it passes",
+              "file": "e2e/a.spec.js",
+              "line": 3,
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "flaky",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "failed"
+                    },
+                    {
+                      "retry": 1,
+                      "status": "passed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "stable",
+              "file": "e2e/a.spec.js",
+              "line": 4,
+              "tests": [
+                {
+                  "projectName": "chromium",
+                  "status": "expected",
+                  "results": [
+                    {
+                      "retry": 0,
+                      "status": "passed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "suites": []
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "expected": 1,
+    "unexpected": 1,
+    "flaky": 1,
+    "skipped": 1
+  }
+}

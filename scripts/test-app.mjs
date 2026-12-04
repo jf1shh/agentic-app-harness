@@ -24,7 +24,8 @@
 // logic here and is pinned down by scripts/test-app.test.mjs.
 
 import { spawnSync, execFileSync } from 'node:child_process';
-import { existsSync, rmSync, readdirSync } from 'node:fs';
+import { existsSync, rmSync, readdirSync, readFileSync, appendFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -98,6 +99,75 @@ function changedPaths(base, head) {
   const mergeBase = git(['merge-base', base, head]).trim();
   return git(['diff', '--name-only', mergeBase, head])
     .split('\n').map((s) => s.trim()).filter(Boolean);
+}
+
+/* ------------------------------------------------------------------ */
+/* Flaky-test accounting. Four apps retry failed E2E tests twice in CI, so */
+/* a test that fails and then passes on retry leaves the suite green and  */
+/* the flake invisible. Playwright's JSON report marks those 'flaky';     */
+/* this turns them into a count that every run prints.                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Summarize a Playwright JSON report: totals plus the title of every test
+ * that passed only on retry. Pure, so the self-test can feed it fixtures.
+ * @returns {{ expected: number, unexpected: number, flaky: number, skipped: number, flakyTests: string[] }}
+ */
+export function summarizePlaywrightReport(report) {
+  const flakyTests = [];
+  const walk = (suite, trail) => {
+    const here = suite.title ? [...trail, suite.title] : trail;
+    for (const spec of suite.specs ?? []) {
+      for (const test of spec.tests ?? []) {
+        if (test.status !== 'flaky') continue;
+        const project = test.projectName ? `[${test.projectName}] ` : '';
+        const where = spec.file ? `${spec.file}:${spec.line ?? 0} ` : '';
+        flakyTests.push(`${project}${where}${[...here.slice(1), spec.title].join(' › ')}`);
+      }
+    }
+    for (const child of suite.suites ?? []) walk(child, here);
+  };
+  for (const suite of report?.suites ?? []) walk(suite, []);
+  const stats = report?.stats ?? {};
+  return {
+    expected: stats.expected ?? 0,
+    unexpected: stats.unexpected ?? 0,
+    // The walk is the source of truth; stats.flaky is only a cross-check.
+    flaky: flakyTests.length,
+    skipped: stats.skipped ?? 0,
+    flakyTests,
+  };
+}
+
+function reportFlakes(appName, reportFile) {
+  if (!existsSync(reportFile)) {
+    console.log(`${C.yellow}  Flaky count unavailable: Playwright wrote no JSON report.${C.reset}`);
+    return null;
+  }
+  let summary;
+  try {
+    summary = summarizePlaywrightReport(JSON.parse(readFileSync(reportFile, 'utf8')));
+  } catch (err) {
+    console.log(`${C.yellow}  Flaky count unavailable: could not read the JSON report (${err.message}).${C.reset}`);
+    return null;
+  } finally {
+    rmSync(reportFile, { force: true });
+  }
+  const color = summary.flaky ? C.yellow : C.green;
+  console.log(`${color}  Flaky (passed only on retry): ${summary.flaky}${C.reset}`
+    + `${C.gray}  | passed ${summary.expected}, failed ${summary.unexpected}, skipped ${summary.skipped}${C.reset}`);
+  for (const t of summary.flakyTests) console.log(`${C.yellow}    ~ ${t}${C.reset}`);
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [`### E2E flakes — ${appName}`, '',
+      `**${summary.flaky}** flaky (passed only on retry) · ${summary.expected} passed · ${summary.unexpected} failed · ${summary.skipped} skipped`, ''];
+    for (const t of summary.flakyTests) lines.push(`- ${t}`);
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n\n');
+  }
+  if (process.env.GITHUB_ACTIONS && summary.flaky) {
+    console.log(`::warning title=Flaky E2E tests (${appName})::${summary.flaky} test(s) passed only on retry: ${summary.flakyTests.join('; ')}`);
+  }
+  return summary;
 }
 
 /* ------------------------------------------------------------------ */
@@ -229,7 +299,14 @@ function runAppGate(appName, { skipE2e, skipAudit }) {
   if (!skipE2e) {
     console.log(`\n${C.cyan}[E2E & accessibility (Playwright)]${C.reset}`);
     const browserEnv = resolveBrowsers();
-    step('E2E & a11y tests', 'npx playwright test', { env: browserEnv });
+    // `list` for the console plus `json` for the flake count. Replacing the
+    // configured `html` reporter loses nothing: playwright-report/ is deleted
+    // by the post-test clean below.
+    const reportFile = join(tmpdir(), `playwright-${appName}-${process.pid}.json`);
+    step('E2E & a11y tests', 'npx playwright test --reporter=list,json', {
+      env: { ...browserEnv, PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile },
+    });
+    reportFlakes(appName, reportFile);
   }
 
   clean('post-test');

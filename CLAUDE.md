@@ -85,110 +85,21 @@ node scripts/test-app.mjs <AppName> --skip-audit
 `.\scripts\test-app.ps1 -AppName <AppName>` is a thin PowerShell wrapper around the same script — the
 Node version is authoritative because it runs on Linux CI runners without `pwsh`.
 
-The harness's own Sense → Propose → Verify → Learn loop (see `.agents/AGENTS.md` §8):
+The harness's own Sense → Propose → Verify → Learn loop (see `.agents/AGENTS.md` §8). These five
+cover most work:
 
 ```
-node scripts/harness-status.mjs           # sense: scan every app, write harness-status.json
 node scripts/harness-status.mjs --gate    # verify: blocking gate (guardrails + missing specs)
-node scripts/harness-status.mjs --strict  # also report drift / manual-review findings
-node scripts/emit-tasks.mjs               # propose: turn findings into tasks/<id>.md work orders
-node scripts/emit-tasks.mjs --prune       # retire work orders whose findings are resolved
 node scripts/harness-learn.mjs            # learn: enforce Lesson ⇄ Guardrail ⇄ Self-test traceability
-node scripts/harness-status.test.mjs      # self-test the guardrails themselves
-node scripts/harness-history.mjs --record # learn: snapshot this commit's per-rule finding counts
-node scripts/harness-history.mjs          # learn: report promotion candidates / never-fired guardrails
-node scripts/harness-history.test.mjs     # self-test the history analysis (streaks, candidates)
-node scripts/check-enum-blast-radius.mjs  # diff-shaped: widened enum/union has an unvisited consumer
 node scripts/check-doc-claims.mjs --gate  # verify: checked-in docs (this file included) match what they claim
-node scripts/check-guardrail-integrity.mjs --base origin/master --head HEAD
-                                           # diff-shaped: "who guards the guards" — blocks a deleted
-                                           # guardrail or shrunk gate self-test, silent on additions
-node scripts/check-loop-stats.mjs         # verify: committed portfolio-hub loop stats match the rulebook
-node scripts/check-peer-consistency.mjs   # verify: no split react/react-dom, @types/*, or
-                                           # @typescript-eslint plugin/parser majors, within an app
-                                           # or across apps sharing an eslint major (not diff-shaped)
-node scripts/check-peer-consistency.test.mjs  # self-test the peer/anchor-group matching
-node scripts/check-lockfile-pins.mjs      # verify: every version an app pins is the version the root
-                                           # lockfile resolves (catches a stale root `overrides` entry)
-node scripts/check-lockfile-pins.test.mjs # self-test the pin/lockfile matching
-node scripts/install-git-hooks.mjs        # installs the local pre-push gate (root "prepare" script)
-node scripts/install-git-hooks.test.mjs   # self-test the installer + the tracked .githooks/pre-push
-node scripts/run-mutation.mjs <AppName>   # informational: Stryker mutation score for one app
-node scripts/run-mutation.mjs --all       # informational: Stryker mutation score for every app
-node scripts/run-mutation.test.mjs        # self-test the mutation-scoring logic
-node scripts/harness-status-rdjson.mjs    # bridges guardrail hits to reviewdog rdjsonl (inline PR comments)
-node scripts/harness-status-rdjson.test.mjs  # self-test the rdjsonl bridge
-node scripts/check-secrets.mjs --base origin/master --head HEAD
-                                           # diff-shaped: blocks a committed credential on an added line
-node scripts/check-secrets.mjs --tree     # one-time full-tree audit (not diff-shaped)
-node scripts/check-secrets.test.mjs       # self-test the secret-pattern matching
-node scripts/check-containment.mjs --base origin/master --head HEAD
-                                           # diff-shaped: blocks unacknowledged harness infra touches
-node scripts/check-containment.test.mjs   # self-test the containment matching
-node scripts/check-diff-size.mjs --base origin/master --head HEAD
-                                           # diff-shaped: warns at 400, blocks at 800 changed lines
-node scripts/check-diff-size.test.mjs     # self-test the diff-size computation
-node scripts/check-instruction-tamper.mjs --base origin/master --head HEAD
-                                           # diff-shaped sensor: detects rule weakening / gate bypass
-                                           # in instruction files and workflows (non-blocking)
-node scripts/check-instruction-tamper.test.mjs  # self-test the tamper detection heuristics
-node scripts/check-spec-ordering.mjs --base origin/master --head HEAD
-                                           # diff-shaped sensor: flags logic changes without a
-                                           # matching spec or test touch (non-blocking)
-node scripts/check-spec-ordering.test.mjs  # self-test the ordering detection
-node scripts/check-readme-freshness.mjs --base origin/master --head HEAD
-                                           # diff-shaped sensor: flags source changes without a
-                                           # README update (non-blocking)
-node scripts/check-readme-freshness.test.mjs  # self-test the README freshness detection
-node scripts/check-dependency-audit.mjs   # informational sensor: npm audit --json against the
-                                           # shared root lockfile, one summary instead of six
-node scripts/check-dependency-audit.mjs --json  # machine-readable summary
-node scripts/check-dependency-audit.test.mjs  # self-test the audit-summarizing logic (fixture-driven)
-node scripts/generate-context-digest.mjs   # advisory: write .context-digest.json (per-app hashes,
-                                           # module counts, guardrail/lesson counts, HEAD commit)
-node scripts/generate-context-digest.mjs --diff  # compare saved digest against live state — shows
-                                           # which apps' specs/schemas changed since session start
-node scripts/generate-context-digest.test.mjs  # self-test the digest generation and diffing
-node scripts/emit-github-issues.mjs       # propose (alternate output): findings -> tasks/issues.json
-node scripts/emit-github-issues.mjs --upload  # also print the gh CLI bulk-upload loop
-node scripts/emit-github-issues.test.mjs  # self-test the issue-shaping logic
+node scripts/emit-tasks.mjs               # propose: turn findings into tasks/<id>.md work orders
+node scripts/harness-history.mjs          # learn: report promotion candidates / never-fired guardrails
 ```
 
-Mutation testing (`run-mutation.mjs`), the dependency-vulnerability audit
-(`check-dependency-audit.mjs`), and the reviewdog inline-annotation bridge
-(`harness-status-rdjson.mjs`) are all informational/additive — see `.agents/AGENTS.md` §8's
-"Mutation testing", "Dependency vulnerability audit", and "Inline PR annotations" subsections for
-why each stays outside `harness-status.mjs`'s fast sense loop and never blocks a merge on its own.
-`check-secrets.mjs` is diff-shaped like `check-enum-blast-radius.mjs` but **is** blocking, with no
-PR-body escape hatch — see `.agents/AGENTS.md` §11. `check-containment.mjs` blocks unacknowledged
-touches to harness infrastructure (scripts, AGENTS.md, CLAUDE.md, CI workflows, git hooks, spec
-templates) — name the file in the PR body or use `[containment-override: path]` to pass.
-`check-diff-size.mjs` warns at 400 and blocks at 800 net changed lines (excluding generated/lock
-files) — add `[large-diff-acknowledged]` to the PR body to override.
-`check-instruction-tamper.mjs` is a non-blocking sensor that detects rule weakening (removed
-MUST/NEVER/always/mandatory/blocking/required) in instruction files, gate bypass
-(`--no-verify`, `continue-on-error: true`, `if: false`) in workflows, and scope expansion
-(`exclude:` additions) — informational only, exits 0 always.
-`check-spec-ordering.mjs` is a non-blocking sensor that flags apps where logic modules changed
-without a matching spec or test file touch — add `[spec-unchanged: reason]` to the PR body to
-silence. `check-readme-freshness.mjs` is a non-blocking sensor that flags PRs where app
-source or harness infrastructure changed without a corresponding README update — add
-`[readme-unchanged: reason]` to the PR body to silence.
-`generate-context-digest.mjs` is an advisory-only tool (no CI step, no gate):
-it writes a `.context-digest.json` snapshot of per-app spec/schema hashes, module counts, and
-guardrail/lesson counts so agents can detect context staleness during long-running sessions —
-run it at session start and again with `--diff` before pushing to see what changed.
-`emit-github-issues.mjs` is
-optional tooling, not part of any gate — see `tasks/README.md`'s "Optional: bulk-import as GitHub
-Issues" section.
-
-`.\scripts\harness.ps1 {status|tasks|verify|learn|history}` wraps the same five in one entry point.
-`harness-history.json` (git-tracked, unlike the gitignored `harness-status.json` snapshot) is the
-per-commit ledger `harness-history.mjs` reads and appends to — see `.agents/AGENTS.md` §8.
-`.\scripts\validate-specs.ps1 -Strict` (PowerShell only, no Node port) checks every app has a spec,
-README, Zod usage, and BDD-formatted specs — non-strict mode only fails on a missing spec.
-`.\scripts\scaffold-app.ps1` scaffolds a new `projects/<app>` with the expected skeleton.
-`.\scripts\build-mobile.ps1` builds the Capacitor Android shell for `mood-diner`.
+Every other harness script (self-tests, diff-shaped PR gates, informational sensors, PowerShell
+wrappers), with what each one blocks and how to acknowledge or override it in a PR body, is in
+[docs/harness-commands.md](docs/harness-commands.md). Read it before touching `scripts/` or a
+workflow.
 
 ## Architecture
 

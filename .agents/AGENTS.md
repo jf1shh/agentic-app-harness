@@ -242,11 +242,13 @@ its value is the trend across commits, not any single run. `node scripts/harness
 Two things this deliberately does **not** do. First, it does not decide anything: promotion is
 still a human-or-agent action through the same `isBlocking()` edit and PR this section always
 described: this script only makes "has this been quiet long enough?" answerable by a command.
-Second, recording is opt-in (`--record`), never a side effect of the report — a file meant to
-accumulate the team's shared trend must not be silently rewritten by whoever happens to run a
-read-only check locally. Run `--record` at the same point in a change set where you already run
-`harness-learn.mjs`, and commit the updated `harness-history.json` alongside the rest of the PR,
-the same discipline this repo already applies to other generated-but-tracked files.
+Second, recording is never a side effect of the report — a file meant to accumulate the team's
+shared trend must not be silently rewritten by whoever happens to run a read-only check locally.
+Recording is done by CI instead: `.github/workflows/harness-history.yml` runs `--record` on every
+push to master and commits the result to the `harness-history` branch (master is PR-only, so a bot
+cannot commit there). Left to memory, the ledger got 4 runs in four months, and no rule could ever
+build the 10-commit streak a promotion needs. The `harness-history.json` on master is the seed the
+ledger started from; the SDD Sentinel report reads the live ledger, and so can you, with `--file=`.
 
 ### Mutation testing: `scripts/run-mutation.mjs` (Stryker, informational)
 

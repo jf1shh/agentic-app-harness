@@ -1,10 +1,15 @@
 #!/usr/bin/env node
-// Token Budget — a non-blocking sensor that tracks per-session token usage
-// and flags when the always-loaded context grows past a threshold.
+// Token Budget — a non-blocking sensor that flags when the always-loaded
+// context grows past a threshold.
 //
-// Inspired by `caveman learn` usage analysis. The agent self-reports token
-// data via `--record`; the harness never reads agent session logs from disk.
-// Sensor only — never gates a merge. Observability, not enforcement.
+// The threshold check MEASURES the always-loaded files directly: it starts at
+// CLAUDE.md, follows its `@path` import lines (CLAUDE.md -> AGENTS.md ->
+// .agents/AGENTS.md), and estimates tokens at ~4 characters per token. It used
+// to rely only on sessions an agent self-reported via `--record`; none were
+// ever recorded, so the check never fired while the context sat well past the
+// warning threshold. Self-reported sessions are still accepted and still drive
+// the trend finding, but the threshold no longer depends on anyone remembering
+// to report. Sensor only — never gates a merge. Observability, not enforcement.
 //
 // Usage:
 //   node scripts/token-budget.mjs                     # report
@@ -39,6 +44,15 @@ const CRIT_THRESHOLD = 25_000;  // high severity
 const TREND_WINDOW = 5;
 
 const MAX_SESSIONS = 200; // bounded growth, same discipline as harness-history.mjs
+
+// A rough, tokenizer-free estimate. English prose and Markdown average about
+// four characters per token; the point is a stable, dependency-free number
+// that moves when the files move, not an exact count.
+const CHARS_PER_TOKEN = 4;
+// Claude Code loads CLAUDE.md at the repo root and inlines any line that is
+// exactly `@<path>`, resolved relative to the importing file.
+const ALWAYS_LOADED_ENTRY = 'CLAUDE.md';
+const IMPORT_RE = /^@(\S+)\s*$/;
 
 const C = {
   red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', cyan: '\x1b[36m',
@@ -88,6 +102,85 @@ function currentGitState() {
   } catch {
     return { sha: null, dirty: true };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Measurement — the always-loaded context, read from disk
+// ---------------------------------------------------------------------------
+
+/**
+ * Measure the always-loaded instruction files: the entry file plus every file
+ * it pulls in through `@path` import lines, recursively, each counted once.
+ * `readFile` is injectable so the self-test can measure an in-memory tree.
+ *
+ * @returns {{ files: {path: string, chars: number, estTokens: number}[], chars: number, estTokens: number }}
+ */
+export function measureAlwaysLoaded({ root = repoRoot, entry = ALWAYS_LOADED_ENTRY, readFile = readFileSync } = {}) {
+  const files = [];
+  const seen = new Set();
+  const visit = (relPath) => {
+    const normalized = relative(root, join(root, relPath));
+    if (seen.has(normalized)) return;
+    seen.add(normalized);
+    let text;
+    try {
+      text = readFile(join(root, normalized), 'utf8');
+    } catch {
+      return; // a dangling import loads nothing, so it costs nothing
+    }
+    files.push({ path: normalized, chars: text.length, estTokens: Math.ceil(text.length / CHARS_PER_TOKEN) });
+    for (const line of text.split(/\r?\n/)) {
+      const m = line.match(IMPORT_RE);
+      if (m) visit(join(dirname(normalized), m[1]));
+    }
+  };
+  visit(entry);
+  const chars = files.reduce((sum, f) => sum + f.chars, 0);
+  return { files, chars, estTokens: Math.ceil(chars / CHARS_PER_TOKEN) };
+}
+
+/**
+ * Threshold findings for a measurement. Same ruleIds the session-based check
+ * used, so harness-history.json keeps one continuous series per rule.
+ */
+export function analyzeMeasurement(measurement) {
+  const { estTokens, files } = measurement;
+  const evidence = files.map((f) => ({
+    file: f.path,
+    line: 0,
+    snippet: `${f.chars.toLocaleString()} chars ≈ ${f.estTokens.toLocaleString()} tokens`,
+  }));
+  if (estTokens >= CRIT_THRESHOLD) {
+    return [{
+      ruleId: 'token-budget:context-critical',
+      severity: 'high',
+      title: `Always-loaded context is critically large (≈${estTokens.toLocaleString()} tokens, measured)`,
+      detail: `${files.map((f) => f.path).join(' + ')} load into every agent session and together exceed the ${CRIT_THRESHOLD.toLocaleString()}-token critical threshold. Move reference material behind links (see docs/SLIM_RULEBOOK_PROPOSAL.md).`,
+      evidence,
+    }];
+  }
+  if (estTokens >= WARN_THRESHOLD) {
+    return [{
+      ruleId: 'token-budget:context-warning',
+      severity: 'medium',
+      title: `Always-loaded context is large (≈${estTokens.toLocaleString()} tokens, measured)`,
+      detail: `${files.map((f) => f.path).join(' + ')} load into every agent session and together exceed the ${WARN_THRESHOLD.toLocaleString()}-token warning threshold. Move reference material behind links (see docs/SLIM_RULEBOOK_PROPOSAL.md).`,
+      evidence,
+    }];
+  }
+  return [];
+}
+
+/**
+ * Measured threshold findings, plus the session trend finding when
+ * self-reported sessions exist. Session-based threshold findings are dropped:
+ * the measurement answers the same question without depending on a report.
+ */
+export function combinedFindings(measurement, sessions) {
+  const measured = analyzeMeasurement(measurement);
+  const trend = analyzeSessions(sessions).findings
+    .filter((f) => f.ruleId === 'token-budget:context-trending-up');
+  return [...measured, ...trend];
 }
 
 // ---------------------------------------------------------------------------
@@ -262,12 +355,9 @@ function sessionsToEvidence(sessions) {
  * @returns {object[]} — findings shaped like harness-status Finding[]
  */
 export function senseTokenBudget() {
-  const sessions = loadBudget();
-  if (sessions.length === 0) return [];
-
-  const { findings } = analyzeSessions(sessions);
+  const findings = combinedFindings(measureAlwaysLoaded(), loadBudget());
   return findings.map((f) => ({
-    id: f.ruleId,
+    id: `repo-${f.ruleId.replace(':', '-')}`, // filesystem-safe: emit-tasks writes tasks/<id>.md
     ruleId: f.ruleId,
     type: 'token-budget',
     severity: f.severity,
@@ -286,15 +376,13 @@ export function generateReport(opts = {}) {
   const { quiet = false } = opts;
   const lines = [];
   const sessions = loadBudget();
-  const { findings, stats } = analyzeSessions(sessions);
+  const { stats } = analyzeSessions(sessions);
+  const measurement = measureAlwaysLoaded();
+  const findings = combinedFindings(measurement, sessions);
 
   if (quiet) {
     if (findings.length === 0) {
-      if (stats.cleanSessions === 0) {
-        lines.push(`${C.dim}TOKEN-BUDGET: no sessions recorded yet.${C.reset}`);
-      } else {
-        lines.push(`${C.green}TOKEN-BUDGET: ${stats.cleanSessions} session(s), context ${stats.latestContext?.toLocaleString() || '?'} tokens — below thresholds.${C.reset}`);
-      }
+      lines.push(`${C.green}TOKEN-BUDGET: always-loaded context ≈${measurement.estTokens.toLocaleString()} tokens (measured) — below thresholds.${C.reset}`);
     } else {
       lines.push(`${C.red}TOKEN-BUDGET: ${findings.length} threshold(s) crossed (${findings.map((f) => f.severity).join(', ')}).${C.reset}`);
     }
@@ -304,33 +392,34 @@ export function generateReport(opts = {}) {
   lines.push(`${C.bold}Token Budget${C.reset}`);
   lines.push('');
 
+  const mColor = measurement.estTokens >= CRIT_THRESHOLD ? C.red
+    : measurement.estTokens >= WARN_THRESHOLD ? C.yellow : C.green;
+  lines.push(`  ${C.cyan}Always-loaded context (measured):${C.reset} ${mColor}≈${measurement.estTokens.toLocaleString()}${C.reset} tokens`);
+  for (const f of measurement.files) {
+    lines.push(`    ${C.dim}${f.path}: ${f.chars.toLocaleString()} chars ≈ ${f.estTokens.toLocaleString()} tokens${C.reset}`);
+  }
+  lines.push('');
+
   if (sessions.length === 0) {
-    lines.push(`  ${C.dim}No sessions recorded yet.${C.reset}`);
-    lines.push('');
-    lines.push(`  Record a session with:`);
-    lines.push(`    echo '{"totalTokens":45000,"contextTokens":12000,"completionTokens":8000}' \\`);
-    lines.push(`      | node scripts/token-budget.mjs --record`);
-    lines.push('');
-    return { lines, allGreen: true };
-  }
+    lines.push(`  ${C.dim}No self-reported sessions (optional; they feed the trend check).${C.reset}`);
+  } else {
+    lines.push(`  ${C.cyan}Sessions:${C.reset} ${stats.cleanSessions} recorded (${stats.totalSessions} total)`);
+    if (stats.latestContext) {
+      const ctxColor = stats.latestContext >= CRIT_THRESHOLD ? C.red
+        : stats.latestContext >= WARN_THRESHOLD ? C.yellow : C.green;
+      lines.push(`  ${C.cyan}Latest context:${C.reset} ${ctxColor}${stats.latestContext.toLocaleString()}${C.reset} tokens`);
+      lines.push(`  ${C.cyan}Average context:${C.reset} ${stats.avgContext.toLocaleString()} tokens (min ${stats.minContext.toLocaleString()}, max ${stats.maxContext.toLocaleString()})`);
+      lines.push(`  ${C.cyan}Latest total:${C.reset} ${stats.latestTotal.toLocaleString()} tokens (${stats.latestCompletion.toLocaleString()} completion)`);
+    }
 
-  // Stats summary
-  lines.push(`  ${C.cyan}Sessions:${C.reset} ${stats.cleanSessions} recorded (${stats.totalSessions} total)`);
-  if (stats.latestContext) {
-    const ctxColor = stats.latestContext >= CRIT_THRESHOLD ? C.red
-      : stats.latestContext >= WARN_THRESHOLD ? C.yellow : C.green;
-    lines.push(`  ${C.cyan}Latest context:${C.reset} ${ctxColor}${stats.latestContext.toLocaleString()}${C.reset} tokens`);
-    lines.push(`  ${C.cyan}Average context:${C.reset} ${stats.avgContext.toLocaleString()} tokens (min ${stats.minContext.toLocaleString()}, max ${stats.maxContext.toLocaleString()})`);
-    lines.push(`  ${C.cyan}Latest total:${C.reset} ${stats.latestTotal.toLocaleString()} tokens (${stats.latestCompletion.toLocaleString()} completion)`);
-  }
-
-  if (stats.trend.length >= TREND_WINDOW) {
-    const sparkline = stats.trend.map((v) => {
-      if (v >= CRIT_THRESHOLD) return `${C.red}█${C.reset}`;
-      if (v >= WARN_THRESHOLD) return `${C.yellow}█${C.reset}`;
-      return `${C.green}█${C.reset}`;
-    }).join('');
-    lines.push(`  ${C.cyan}Trend (last ${stats.trend.length}):${C.reset} ${sparkline}`);
+    if (stats.trend.length >= TREND_WINDOW) {
+      const sparkline = stats.trend.map((v) => {
+        if (v >= CRIT_THRESHOLD) return `${C.red}█${C.reset}`;
+        if (v >= WARN_THRESHOLD) return `${C.yellow}█${C.reset}`;
+        return `${C.green}█${C.reset}`;
+      }).join('');
+      lines.push(`  ${C.cyan}Trend (last ${stats.trend.length}):${C.reset} ${sparkline}`);
+    }
   }
 
   lines.push('');
@@ -347,7 +436,7 @@ export function generateReport(opts = {}) {
   }
 
   lines.push('');
-  lines.push(`${C.dim}Thresholds: warn at ${WARN_THRESHOLD.toLocaleString()}, critical at ${CRIT_THRESHOLD.toLocaleString()} context tokens.${C.reset}`);
+  lines.push(`${C.dim}Thresholds: warn at ${WARN_THRESHOLD.toLocaleString()}, critical at ${CRIT_THRESHOLD.toLocaleString()} context tokens (≈${CHARS_PER_TOKEN} chars/token).${C.reset}`);
   lines.push(`${C.dim}Budget file: ${relative(repoRoot, budgetPath)}${C.reset}`);
 
   return { lines, allGreen: findings.length === 0 };
@@ -355,10 +444,13 @@ export function generateReport(opts = {}) {
 
 export function generateJsonReport() {
   const sessions = loadBudget();
-  const { findings, stats } = analyzeSessions(sessions);
+  const { stats } = analyzeSessions(sessions);
+  const measurement = measureAlwaysLoaded();
+  const findings = combinedFindings(measurement, sessions);
   return {
     generatedAt: new Date().toISOString(),
     thresholds: { warn: WARN_THRESHOLD, critical: CRIT_THRESHOLD },
+    measurement,
     stats,
     findings,
     sessions: sessions.slice(-10), // last 10 for context
@@ -405,7 +497,7 @@ function main() {
         console.log(lines.join('\n'));
       }
 
-      const { findings } = analyzeSessions(loadBudget());
+      const findings = combinedFindings(measureAlwaysLoaded(), loadBudget());
       if (findings.length > 0) process.exit(1);
     });
     return;
