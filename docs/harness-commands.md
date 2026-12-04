@@ -5,6 +5,29 @@ loaded into every agent session (`node scripts/token-budget.mjs` measures that a
 context). `CLAUDE.md` keeps the per-app commands, the authoritative gate, and the five harness
 commands most work needs; everything else is here.
 
+## Shortcuts (root `package.json`)
+
+The repetitive steps, one `npm run` each from the repo root. Each runs the script named beside it,
+so the rest of this page still describes what it checks.
+
+```
+npm run setup:lite     # npm ci --ignore-scripts: enough for lint, tsc, Vitest and every harness script,
+                       # and skips postinstall downloads (onnxruntime-node) that can fail in a container
+npm run selftest       # node scripts/run-self-tests.mjs: every scripts/*.test.mjs, in parallel (~3 s)
+npm run gates          # the tracked .githooks/pre-push gates, whether or not the hook is installed
+npm run pr-check       # node scripts/pr-check.mjs --fetch: CI's eight diff-shaped PR checks, locally
+npm run check          # selftest + gates + pr-check: what the SDD Sentinel would say, before pushing
+npm run test:app -- <AppName>   # node scripts/test-app.mjs <AppName>, the authoritative per-app gate
+npm run test:changed   # node scripts/test-app.mjs --changed: only the apps this branch touches
+npm run doctor         # node scripts/harness-doctor.mjs --fix-hints (includes npm audit, ~1 min)
+```
+
+`pr-check` reads a draft PR body with `node scripts/pr-check.mjs --body-file pr-body.md` (or
+`PR_BODY` in the environment), because containment, diff size, blast radius and guardrail
+integrity accept acknowledgements there. Its self-test reads `.github/workflows/sdd-sentinel.yml`
+and fails if the Sentinel's diff-shaped checks and the local list differ. On Windows,
+`.\scripts\harness.ps1 selftest` and `.\scripts\harness.ps1 pr-check [body-file]` do the same.
+
 The harness's own Sense → Propose → Verify → Learn loop (see `.agents/AGENTS.md` §8):
 
 ```
@@ -15,6 +38,9 @@ node scripts/emit-tasks.mjs               # propose: turn findings into tasks/<i
 node scripts/emit-tasks.mjs --prune       # retire work orders whose findings are resolved
 node scripts/harness-learn.mjs            # learn: enforce Lesson ⇄ Guardrail ⇄ Self-test traceability
 node scripts/harness-status.test.mjs      # self-test the guardrails themselves
+node scripts/run-self-tests.mjs           # every scripts/*.test.mjs in parallel (what CI runs);
+                                           # --only <substr>, --serial, --timeout <s>
+node scripts/pr-check.mjs                 # CI's diff-shaped PR checks locally; --body-file, --fetch, --base
 node scripts/harness-history.mjs --record # learn: snapshot this commit's per-rule finding counts
 node scripts/harness-history.mjs          # learn: report promotion candidates / never-fired guardrails
 node scripts/harness-history.mjs --file=<ledger>  # report on (or --record into) another ledger file

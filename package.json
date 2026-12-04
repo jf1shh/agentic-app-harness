@@ -12,7 +12,15 @@
     "projects/*"
   ],
   "scripts": {
-    "prepare": "node scripts/install-git-hooks.mjs"
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "setup:lite": "npm ci --ignore-scripts",
+    "selftest": "node scripts/run-self-tests.mjs",
+    "gates": "git -c core.hooksPath=.githooks hook run pre-push",
+    "pr-check": "node scripts/pr-check.mjs --fetch",
+    "check": "npm run selftest && npm run gates && npm run pr-check",
+    "test:app": "node scripts/test-app.mjs",
+    "test:changed": "node scripts/test-app.mjs --changed",
+    "doctor": "node scripts/harness-doctor.mjs --fix-hints"
   },
   "engines": {
     "node": ">=20"
