@@ -30,6 +30,13 @@
 //   node scripts/harness-history.mjs --record --report # do both
 //   node scripts/harness-history.mjs --threshold=15     # override the default streak of 10
 //   node scripts/harness-history.mjs --json             # report as machine-readable JSON
+//   node scripts/harness-history.mjs --file=PATH        # read/write a ledger other than ./harness-history.json
+//
+// The live ledger: .github/workflows/harness-history.yml records every push to
+// master onto the `harness-history` branch. To report on it locally:
+//   git fetch origin harness-history
+//   git show origin/harness-history:harness-history.json > /tmp/harness-history.json
+//   node scripts/harness-history.mjs --file=/tmp/harness-history.json
 //
 // Suggested cadence: run `--record` as part of closing out a change set (the
 // same moment §8 already asks you to run harness-learn.mjs), and commit the
@@ -37,14 +44,17 @@
 // discipline this repo already applies to other generated-but-tracked files.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { collectStatus, allRuleMeta } from './harness-status.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, '..');
-const historyPath = join(repoRoot, 'harness-history.json');
+// The committed copy on master is the seed. CI records every master push into
+// the same file on the `harness-history` branch (master is PR-only, so a bot
+// cannot commit there) and points this script at it with --file=.
+let historyPath = join(repoRoot, 'harness-history.json');
 
 // Bounds the file's growth. Not "how much history is useful" (more is always
 // useful) but "how big may a JSON file in this repo get before it stops being
@@ -247,6 +257,8 @@ function main() {
   const doRecord = args.includes('--record');
   const explicitReport = args.includes('--report');
   const json = args.includes('--json');
+  const fileArg = args.find((a) => a.startsWith('--file='));
+  if (fileArg) historyPath = resolve(fileArg.slice('--file='.length));
   const thresholdArg = args.find((a) => a.startsWith('--threshold='));
   const threshold = thresholdArg ? Number(thresholdArg.split('=')[1]) : DEFAULT_THRESHOLD;
   if (!Number.isFinite(threshold) || threshold < 1) {
