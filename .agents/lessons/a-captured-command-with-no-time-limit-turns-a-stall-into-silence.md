@@ -18,6 +18,11 @@ the pinned browser launches anyway and continues with it, saying so. The decisio
 in `planBrowserSetup`, which takes its effects as arguments and is covered by
 `scripts/test-app.test.mjs`.
 
+It paid off on the first slow run afterwards. The log read `Fetched 35.1 MB in 3min 43s
+(157 kB/s)` where other legs of the same commit read `in 0s (85.0 MB/s)`: the stall was the
+package download from the mirror, which nothing in the old log could have shown. CI now keeps
+those files between runs.
+
 The general rule: a subprocess that reaches the network gets a time limit, and its output is
 only hidden when the same code path prints it on failure **and** on slowness. Capturing
 output to keep a log tidy is fine for a command that can only succeed or fail quickly. For
