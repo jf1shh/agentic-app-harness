@@ -99,6 +99,10 @@ jobs:
         shell: pwsh
         run: node ./scripts/check-peer-consistency.test.mjs
 
+      - name: Lockfile-Pins Self-Test (verify the verifier)
+        shell: pwsh
+        run: node ./scripts/check-lockfile-pins.test.mjs
+
       - name: Containment Self-Test (verify the verifier)
         shell: pwsh
         run: node ./scripts/check-containment.test.mjs
@@ -297,6 +301,15 @@ jobs:
       - name: Peer-Consistency Gate (shared devDependency peers must move together)
         shell: pwsh
         run: node ./scripts/check-peer-consistency.mjs
+
+      # Same file-shaped family: every exact version an app pins in its own
+      # package.json must be what the shared root lockfile resolves for it.
+      # Catches a root `overrides` entry (or an un-refreshed lockfile) silently
+      # holding an app on a version its package.json no longer names — a bump
+      # that merges green and ships nothing.
+      - name: Lockfile-Pins Gate (an app's pinned version is the version that installs)
+        shell: pwsh
+        run: node ./scripts/check-lockfile-pins.mjs
 
       - name: RAG Retrieval-Precision Gate (LexiVault, deterministic/no-LLM)
         shell: pwsh
