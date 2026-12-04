@@ -126,9 +126,18 @@ whether the pinned browser launches and continues with it, with a warning. Decis
 `planBrowserSetup`, self-tested in `scripts/test-app.test.mjs`. Lesson:
 `a-captured-command-with-no-time-limit-turns-a-stall-into-silence.md` (63 lessons now).
 
-**Not established**: why `apt-get` stalls. The next slow run will show it, because the output
-is in the log now. If a run continues after a timeout, fonts installed by `install-deps` may be
-absent for that run; watch for layout or contrast failures that appear only on such runs.
+**Cause, seen on the first slow run after that change**: the download, not the install. Every
+leg fetches the same 35.1 MB of `.deb` files (nine font packages the `ubuntu-26.04` image lacks,
+ten library upgrades) from the Ubuntu mirror, at anything from 85 MB/s to 157 kB/s
+(`Fetched 35.1 MB in 3min 43s` on one master leg, `1min 38s` on another, 0 to 7 s on the
+rest). The 17 to 23 minute stalls left no output, so they are presumed, not shown, to be the
+same download at a lower rate.
+`ci.yml` now keeps those files in an `actions/cache` entry (`~/.cache/playwright-apt`, keyed on
+the Playwright version and the runner image version) and copies them into
+`/var/cache/apt/archives/` before the suite, so `apt-get` finds them and downloads nothing. It
+still checks each file against the signed package index. The five-minute limit stays as the
+backstop for a cache miss on a slow mirror; if a run continues after a timeout, fonts installed
+by `install-deps` may be absent for that run.
 
 ## Seeded-bug benchmark — 2026-12-04
 

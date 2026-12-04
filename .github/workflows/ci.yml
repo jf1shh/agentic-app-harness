@@ -99,13 +99,17 @@ jobs:
       # is the same bytes every time for a given Playwright version, so it is
       # cached under that exact pinned version. test-app.mjs still runs
       # `playwright install chromium` (a no-op on a hit) and then
-      # `playwright install-deps chromium` for the OS packages, which live
-      # outside the cache. That second command is time-limited there, because
-      # it is the one that stalled for up to 23 minutes with the cache restored.
+      # `playwright install-deps chromium` for the OS packages. That second
+      # command is time-limited there, because it is the one that stalled for
+      # up to 23 minutes with the browser cache restored.
       - name: Resolve Playwright version
         if: steps.changed.outputs.run == 'true'
         id: playwright
-        run: echo "version=$(node -p "require('./projects/${{ matrix.app }}/package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('./projects/${{ matrix.app }}/package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+          # The hosted image's own version: which OS packages are missing or
+          # outdated depends on it, so the package cache below is keyed on it.
+          echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
         if: steps.changed.outputs.run == 'true'
@@ -113,6 +117,35 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # The OS packages are the other half, and the half that was slow. With the
+      # setup output printed (#430), twelve legs fetched the same 35.1 MB of
+      # `.deb` files from the Ubuntu mirror at anything from 85 MB/s down to
+      # 157 kB/s (3 min 43 s). The earlier 17 to 23 minute stalls had no output
+      # kept, so they are only presumed to be the same download, slower. The
+      # files are kept between runs and put back where `apt-get` looks before
+      # it downloads. `apt-get` still checks each file against the signed
+      # package index, so a stale or altered file is fetched again, not used.
+      #
+      # Keyed on the Playwright version (which packages) and the runner image
+      # version (which of them the image lacks). A new image falls back to the
+      # previous image's files and tops up whatever changed.
+      - name: Cache Playwright OS packages
+        if: steps.changed.outputs.run == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/playwright-apt
+          key: playwright-apt-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.image }}
+          restore-keys: |
+            playwright-apt-${{ runner.os }}-${{ steps.playwright.outputs.version }}-
+
+      - name: Put cached OS packages where apt-get looks
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          if compgen -G "$HOME/.cache/playwright-apt/*.deb" > /dev/null; then
+            sudo cp "$HOME"/.cache/playwright-apt/*.deb /var/cache/apt/archives/
+          fi
+          echo "Cached OS packages restored: $(ls "$HOME"/.cache/playwright-apt/*.deb 2>/dev/null | wc -l)"
 
       # test-app.mjs is self-contained: it installs the app's deps and Playwright
       # browsers on demand, then runs security audit, lint, type-check, Vitest, and
@@ -124,3 +157,17 @@ jobs:
       - name: Run Harness Suite for ${{ matrix.app }}
         if: steps.changed.outputs.run == 'true'
         run: node scripts/test-app.mjs ${{ matrix.app }}
+
+      # `autoclean` drops files the package index no longer offers, so
+      # superseded versions do not pile up across image updates. The cache
+      # action only uploads when its key was not an exact hit.
+      - name: Keep the downloaded OS packages for the cache
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          sudo apt-get autoclean -y > /dev/null || true
+          if compgen -G "/var/cache/apt/archives/*.deb" > /dev/null; then
+            rm -rf "$HOME/.cache/playwright-apt"
+            mkdir -p "$HOME/.cache/playwright-apt"
+            cp /var/cache/apt/archives/*.deb "$HOME/.cache/playwright-apt/"
+          fi
+          echo "OS packages kept for the cache: $(ls "$HOME"/.cache/playwright-apt/*.deb 2>/dev/null | wc -l)"
