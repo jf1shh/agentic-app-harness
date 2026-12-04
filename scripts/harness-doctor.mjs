@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Harness Doctor — fast local pre-push diagnostic.
 //
-// Runs every gate that completes in under a second, reports pass/fail per
-// check with fix prescriptions, and exits 0 only when every check is green.
+// Runs the fast local gates (plus the npm-audit security smoke, the one
+// check that needs the network and its own longer timeout), reports pass/fail
+// per check with fix prescriptions, and exits 0 only when every check is green.
 // Inspired by `agent-reach doctor` — a diagnosis, not a treatment.
 //
 // Usage:
@@ -11,7 +12,7 @@
 //   node scripts/harness-doctor.mjs --json        # machine-readable JSON
 //   node scripts/harness-doctor.mjs --quiet       # exit code only, no output
 //
-// Zero dependencies. No network calls. Exits 0 on all-green, 1 otherwise.
+// Zero dependencies. Exits 0 on all-green, 1 otherwise.
 // Not a replacement for `node scripts/test-app.mjs <AppName>` — that's the
 // full gate; this is the "did I break anything obvious" signal.
 
@@ -133,6 +134,10 @@ const CHECKS = [
     label: 'security smoke',
     cmd: 'node',
     args: ['scripts/security-smoke.mjs', '--quiet'],
+    // Runs `npm audit` per app over the network: ~13s measured, against the
+    // 10s default. Under the default it was killed every run and its empty
+    // stdout was read as "audit skipped".
+    timeoutMs: 60_000,
     fix: 'High/critical npm advisories found. Most are transitive — run `npm audit` per app to triage, and `npm audit fix` where safe. New direct advisories are a regression; flag them in the PR.',
     extractSummary(stdout) {
       if (!stdout) return 'audit skipped (no package.json)';
@@ -174,7 +179,7 @@ const CHECKS = [
  * Run a single check. Returns a CheckResult.
  */
 export function runCheck(check, opts = {}) {
-  const { timeoutMs = 10_000 } = opts;
+  const timeoutMs = check.timeoutMs ?? opts.timeoutMs ?? 10_000;
   let timedOut = false;
   try {
     const result = spawnSync(check.cmd, check.args, {
@@ -190,7 +195,11 @@ export function runCheck(check, opts = {}) {
     const stdout = (result.stdout || '').trim();
     const stderr = (result.stderr || '').trim();
     const passed = exitCode === 0;
-    const summary = check.extractSummary ? check.extractSummary(stdout) : null;
+    // A killed check's stdout is whatever it had printed so far — usually
+    // nothing — so parsing it reports a cause that is not the real one.
+    const summary = timedOut
+      ? `timed out after ${timeoutMs / 1000}s`
+      : (check.extractSummary ? check.extractSummary(stdout) : null);
     return { id: check.id, label: check.label, passed, summary, exitCode, stderr, timedOut };
   } catch (err) {
     return {
@@ -276,25 +285,28 @@ export function generateJsonReport(results) {
 // CLI
 // ---------------------------------------------------------------------------
 
-function main() {
-  const args = process.argv.slice(2);
+/**
+ * Run the doctor and return its exit code. `checks` and `write` are
+ * parameters so the self-test can drive the whole CLI path against stub
+ * checks instead of re-running every real gate.
+ */
+export function main(args, { checks = CHECKS, write = (s) => process.stdout.write(s) } = {}) {
   const fixHints = args.includes('--fix-hints');
   const json = args.includes('--json');
   const quiet = args.includes('--quiet');
 
-  const results = runAllChecks(CHECKS);
+  const results = runAllChecks(checks);
 
   if (json) {
-    process.stdout.write(JSON.stringify(generateJsonReport(results), null, 2) + '\n');
+    write(JSON.stringify(generateJsonReport(results), null, 2) + '\n');
   } else {
     const { lines } = generateReport(results, { fixHints, quiet });
-    if (lines.length) process.stdout.write(lines.join('\n') + '\n');
+    if (lines.length) write(lines.join('\n') + '\n');
   }
 
-  const allGreen = results.every((r) => r.passed);
-  if (!allGreen) process.exit(1);
+  return results.every((r) => r.passed) ? 0 : 1;
 }
 
 const invokedDirectly =
   process.argv[1] && process.argv[1].endsWith('harness-doctor.mjs');
-if (invokedDirectly) main();
+if (invokedDirectly) process.exitCode = main(process.argv.slice(2));

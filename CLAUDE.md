@@ -42,8 +42,8 @@ npm install
 
 This also installs a `pre-push` git hook (`node scripts/install-git-hooks.mjs`, wired as the root
 `prepare` script) that runs the fast, local, no-network gates — `harness-status.mjs --gate`,
-`harness-learn.mjs`, `check-loop-stats.mjs`, `check-peer-consistency.mjs`, `check-doc-claims.mjs
---gate` — before code leaves your machine; see `.githooks/pre-push` for what it deliberately does and
+`harness-learn.mjs`, `check-loop-stats.mjs`, `check-peer-consistency.mjs`, `check-lockfile-pins.mjs`,
+`check-doc-claims.mjs --gate` — before code leaves your machine; see `.githooks/pre-push` for what it deliberately does and
 doesn't run. Bypass with `git push --no-verify`; CI runs the full gate regardless.
 
 Per-app commands (run from `projects/<app-name>/`, e.g. `projects/elder-care-planner/`):
@@ -108,6 +108,9 @@ node scripts/check-peer-consistency.mjs   # verify: no split react/react-dom, @t
                                            # @typescript-eslint plugin/parser majors, within an app
                                            # or across apps sharing an eslint major (not diff-shaped)
 node scripts/check-peer-consistency.test.mjs  # self-test the peer/anchor-group matching
+node scripts/check-lockfile-pins.mjs      # verify: every version an app pins is the version the root
+                                           # lockfile resolves (catches a stale root `overrides` entry)
+node scripts/check-lockfile-pins.test.mjs # self-test the pin/lockfile matching
 node scripts/install-git-hooks.mjs        # installs the local pre-push gate (root "prepare" script)
 node scripts/install-git-hooks.test.mjs   # self-test the installer + the tracked .githooks/pre-push
 node scripts/run-mutation.mjs <AppName>   # informational: Stryker mutation score for one app
@@ -241,7 +244,8 @@ in the PR body), `check-diff-size.mjs` (warns at 400, blocks at 800 net changed 
 `check-loop-stats.mjs` (committed portfolio-hub loop stats match the
 rulebook), `check-peer-consistency.mjs` (no split react/react-dom, `@types/*`, or
 `@typescript-eslint` plugin/parser majors, within an app or across apps sharing an `eslint` major —
-apps differing from *each other* stays fine by design), `validate-specs.ps1 -Strict`,
+apps differing from *each other* stays fine by design), `check-lockfile-pins.mjs` (every version
+an app pins is the version the shared lockfile resolves), `validate-specs.ps1 -Strict`,
 four non-blocking sensors — `check-instruction-tamper.mjs` (detects rule weakening and gate bypass
 in instruction/workflow files), `check-spec-ordering.mjs` (flags logic changes without a
 matching spec or test touch), `check-readme-freshness.mjs` (flags source changes without a
