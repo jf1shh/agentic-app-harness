@@ -134,6 +134,7 @@ const ok = (cond, label) => {
     'node scripts/harness-learn.mjs',
     'node scripts/check-loop-stats.mjs',
     'node scripts/check-peer-consistency.mjs',
+    'node scripts/check-lockfile-pins.mjs',
     'node scripts/check-doc-claims.mjs --gate',
   ];
   for (const cmd of EXPECTED_GATES) {

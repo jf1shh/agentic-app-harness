@@ -143,6 +143,7 @@ As an AI agent operating within this repository, you must strictly adhere to the
 - **Node's Built-In `localStorage` Global Can Shadow jsdom's, Invisibly to a Pinned-Node CI** — see [`.agents/lessons/node-built-in-localstorage-global-can-shadow-jsdoms.md`](lessons/node-built-in-localstorage-global-can-shadow-jsdoms.md).
 
 - **Failure must not look like success** — see [`.agents/lessons/failure-must-not-look-like-success.md`](lessons/failure-must-not-look-like-success.md).
+- **A Root `overrides` Entry Outlives the Bump It Was Added For, and Then Silently Defeats the Next One** — see [`.agents/lessons/a-root-override-outlives-the-bump-it-was-added-for.md`](lessons/a-root-override-outlives-the-bump-it-was-added-for.md).
 
 ## 7. Mandatory Session Wrap-up & Continuous Learning
 - **Update Documentation & READMEs**: At the end of every session or major milestone, and whenever new features are added, agents MUST update all relevant `README.md` files and `.md` documentation (e.g., project specifications in `specs/`, walkthroughs, implementation plans, and project READMEs) to accurately reflect the latest project state, feature set, architecture, and live deployment endpoints.

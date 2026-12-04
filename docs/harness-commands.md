@@ -29,6 +29,9 @@ node scripts/check-peer-consistency.mjs   # verify: no split react/react-dom, @t
                                            # @typescript-eslint plugin/parser majors, within an app
                                            # or across apps sharing an eslint major (not diff-shaped)
 node scripts/check-peer-consistency.test.mjs  # self-test the peer/anchor-group matching
+node scripts/check-lockfile-pins.mjs      # verify: every version an app pins is the version the root
+                                           # lockfile resolves (catches a stale root `overrides` entry)
+node scripts/check-lockfile-pins.test.mjs # self-test the pin/lockfile matching
 node scripts/token-budget.mjs             # informational: measured size of CLAUDE.md + its @imports
 node scripts/token-budget.test.mjs        # self-test the measurement and thresholds
 node scripts/test-app.test.mjs            # self-test test-app's --changed mapping and flake counting
