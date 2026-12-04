@@ -1,5 +1,5 @@
 {
-  "commit": "3278f7c981e84d0cfcf2939dfa0a414c34a865ea",
+  "commit": "93064acdee217d208588ac09087f4562fee44bb2",
   "node": "v22.23.5",
   "measuredGates": [
     {
@@ -61,12 +61,12 @@
     "seeds": 35,
     "measured": 35,
     "stale": 0,
-    "caught": 31,
+    "caught": 33,
     "flagged": 0,
-    "missed": 4,
-    "catchRate": 88.6,
-    "harnessTierCatchRate": 57.1,
-    "nonGuardrailCatchRate": 84,
+    "missed": 2,
+    "catchRate": 94.3,
+    "harnessTierCatchRate": 60,
+    "nonGuardrailCatchRate": 92,
     "byCategory": {
       "guardrail": {
         "seeds": 10,
@@ -80,8 +80,8 @@
       },
       "september-review": {
         "seeds": 13,
-        "caught": 10,
-        "rate": 76.9
+        "caught": 12,
+        "rate": 92.3
       },
       "lesson": {
         "seeds": 9,
@@ -99,9 +99,9 @@
       "enum-blast-radius": 1,
       "guardrail-integrity": 2,
       "secrets": 1,
-      "script-self-test": 5,
+      "script-self-test": 6,
       "type-check": 3,
-      "unit-tests": 12
+      "unit-tests": 13
     }
   },
   "seeds": [
@@ -260,7 +260,7 @@
       "evidence": {
         "enum-blast-radius": "BLAST-RADIUS gate FAILED.",
         "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'continuing_care_retirement' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; independent_living: string; assisted_living: strin",
-        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 6ms"
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 5ms"
       }
     },
     {
@@ -276,7 +276,7 @@
       "flaggedBy": [],
       "evidence": {
         "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'independent_living' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; assisted_living: string; memory_care: string; nursing_home",
-        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 5ms"
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 7ms"
       }
     },
     {
@@ -304,7 +304,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:elder-care-planner": "× Given an older asynchronous save, When a newer save completes first, Then the older result cannot overwrite it 6ms"
+        "unit-tests:elder-care-planner": "× Given an older asynchronous save, When a newer save completes first, Then the older result cannot overwrite it 5ms"
       }
     },
     {
@@ -328,7 +328,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:elder-care-planner": "× Given another tab has installed a key, When publishing a generated candidate, Then reuse the winner without overwriting it 4ms"
+        "unit-tests:elder-care-planner": "× Given another tab has installed a key, When publishing a generated candidate, Then reuse the winner without overwriting it 5ms"
       }
     },
     {
@@ -358,7 +358,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:legal-financial-rag": "× Given concurrent audit actions, When appended, Then every entry extends one verifiable chain 12ms"
+        "unit-tests:legal-financial-rag": "× Given concurrent audit actions, When appended, Then every entry extends one verifiable chain 16ms"
       }
     },
     {
@@ -372,7 +372,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:legal-financial-rag": "× Given a query response, When its audit fingerprint is checked, Then it binds the actual answer and citation content 8ms"
+        "unit-tests:legal-financial-rag": "× Given a query response, When its audit fingerprint is checked, Then it binds the actual answer and citation content 7ms"
       }
     },
     {
@@ -386,7 +386,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:smart-recipe-app": "× When the query contains URL syntax, Then it stays within the search parameter 7ms"
+        "unit-tests:smart-recipe-app": "× When the query contains URL syntax, Then it stays within the search parameter 10ms"
       }
     },
     {
@@ -394,10 +394,14 @@
       "category": "september-review",
       "source": "docs/monorepo-hardening.md (Smart Recipe mutated shared seed arrays)",
       "bug": "Callers receive the seed array itself, so a failed save still changes the fallback catalog.",
-      "outcome": "missed",
-      "caughtBy": [],
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
       "flaggedBy": [],
-      "evidence": {}
+      "evidence": {
+        "unit-tests:smart-recipe-app": "× Given empty storage, When a caller mutates the returned seed inventory, Then the next read still returns the untouched seed 5ms"
+      }
     },
     {
       "id": "sept-recipe-write-failure-swallowed",
@@ -432,10 +436,14 @@
       "category": "september-review",
       "source": "docs/monorepo-hardening.md (failed audits labeled clean)",
       "bug": "security-smoke exits 0 when every audit failed, so CI reads an unscanned tree as safe.",
-      "outcome": "missed",
-      "caughtBy": [],
+      "outcome": "caught",
+      "caughtBy": [
+        "script-self-test"
+      ],
       "flaggedBy": [],
-      "evidence": {}
+      "evidence": {
+        "script-self-test:scripts/security-smoke.test.mjs": "✗ Given every audit failed, When exiting, Then exit 2, not 0"
+      }
     },
     {
       "id": "sept-preview-server-malformed-url",
@@ -490,7 +498,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:mood-diner": "× Given a browser that denies storage access, When the tier is loaded, Then it returns \"free\" instead of throwing 5ms"
+        "unit-tests:mood-diner": "× Given a browser that denies storage access, When the tier is loaded, Then it returns \"free\" instead of throwing 6ms"
       }
     },
     {
@@ -504,7 +512,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:mood-diner": "× Given a corrupt balance of \"abc\", When credits are loaded, Then the full allowance is returned rather than NaN 6ms"
+        "unit-tests:mood-diner": "× Given a corrupt balance of \"abc\", When credits are loaded, Then the full allowance is returned rather than NaN 4ms"
       }
     },
     {
