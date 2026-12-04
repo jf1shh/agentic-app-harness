@@ -95,6 +95,23 @@ jobs:
           # projects/*) so there is one lockfile for all 6 apps' shared deps.
           cache-dependency-path: package-lock.json
 
+      # Playwright's browser download (the install step took ~19s per leg on the last master run)
+      # is the same bytes every time for a given Playwright version, so it is
+      # cached under that exact pinned version. test-app.mjs still runs
+      # `playwright install --with-deps`: on a hit it finds the browser present
+      # and only installs the OS packages, which live outside the cache.
+      - name: Resolve Playwright version
+        if: steps.changed.outputs.run == 'true'
+        id: playwright
+        run: echo "version=$(node -p "require('./projects/${{ matrix.app }}/package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        if: steps.changed.outputs.run == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
       # test-app.mjs is self-contained: it installs the app's deps and Playwright
       # browsers on demand, then runs security audit, lint, type-check, Vitest, and
       # Playwright E2E + axe a11y. No separate global install step needed.

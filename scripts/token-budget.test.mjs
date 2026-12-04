@@ -18,6 +18,9 @@ import {
   senseTokenBudget,
   loadBudget,
   saveBudget,
+  measureAlwaysLoaded,
+  analyzeMeasurement,
+  combinedFindings,
 } from './token-budget.mjs';
 
 let failures = 0;
@@ -180,6 +183,81 @@ ok(parseSession('{"totalTokens": "many", "contextTokens": 1, "completionTokens":
   ok(sensorFindings[0].gate === 'manual-review', 'senseTokenBudget: gate is manual-review (non-blocking)');
   ok(sensorFindings[0].ruleId === 'token-budget:context-critical',
     'senseTokenBudget: ruleId maps correctly');
+}
+
+/* ---- measureAlwaysLoaded (reads the files, not a self-report) ------------- */
+
+// An in-memory tree shaped like the real one: CLAUDE.md imports AGENTS.md,
+// which imports .agents/AGENTS.md (relative to AGENTS.md's own directory).
+const fakeTree = (files) => (absPath) => {
+  const key = Object.keys(files).find((k) => absPath === `/repo/${k}`);
+  if (key === undefined) throw new Error(`ENOENT ${absPath}`);
+  return files[key];
+};
+
+{
+  // Given CLAUDE.md -> AGENTS.md -> .agents/AGENTS.md, with a cycle back to CLAUDE.md
+  const tree = {
+    'CLAUDE.md': 'x'.repeat(400) + '\n@AGENTS.md\nsee @not-an-import.md in prose\n',
+    'AGENTS.md': 'y'.repeat(200) + '\n@.agents/AGENTS.md\n',
+    '.agents/AGENTS.md': 'z'.repeat(1000) + '\n@../CLAUDE.md\n@lessons/one.md\n',
+    '.agents/lessons/one.md': 'w'.repeat(40),
+    // Exists, but is only mentioned mid-sentence, so it must not be counted.
+    'not-an-import.md': 'q'.repeat(4000),
+  };
+  // When it is measured
+  const m = measureAlwaysLoaded({ root: '/repo', readFile: fakeTree(tree) });
+  // Then every imported file is counted exactly once, cycle included
+  ok(m.files.map((f) => f.path).join(',') === 'CLAUDE.md,AGENTS.md,.agents/AGENTS.md,.agents/lessons/one.md',
+    'measureAlwaysLoaded: Given an import chain with a cycle and a subdirectory-relative import, Then each file is counted once in import order');
+  const expectedChars = Object.entries(tree)
+    .filter(([k]) => k !== 'not-an-import.md')
+    .reduce((n, [, t]) => n + t.length, 0);
+  ok(m.chars === expectedChars, 'measureAlwaysLoaded: Then chars is the sum over the imported files');
+  ok(m.estTokens === Math.ceil(expectedChars / 4), 'measureAlwaysLoaded: Then tokens are estimated at 4 chars/token');
+}
+
+{
+  // Given an import that points at a missing file
+  const m = measureAlwaysLoaded({ root: '/repo', readFile: fakeTree({ 'CLAUDE.md': 'abcd\n@missing.md\n' }) });
+  // Then the missing file costs nothing and the entry is still measured
+  ok(m.files.length === 1 && m.files[0].path === 'CLAUDE.md',
+    'measureAlwaysLoaded: Given a dangling import, Then only the files that exist are counted');
+}
+
+{
+  // Given the real repo, Then the measurement includes all three rulebook files
+  const m = measureAlwaysLoaded();
+  const paths = m.files.map((f) => f.path);
+  ok(paths.includes('CLAUDE.md') && paths.includes('AGENTS.md') && paths.includes('.agents/AGENTS.md'),
+    'measureAlwaysLoaded: Given the real repo, Then CLAUDE.md, AGENTS.md and .agents/AGENTS.md are all measured');
+}
+
+/* ---- analyzeMeasurement / combinedFindings ------------------------------- */
+
+{
+  const measured = (estTokens) => ({ estTokens, chars: estTokens * 4, files: [{ path: 'CLAUDE.md', chars: estTokens * 4, estTokens }] });
+  ok(analyzeMeasurement(measured(14_999)).length === 0,
+    'analyzeMeasurement: Given 14,999 measured tokens, Then no finding');
+  const warn = analyzeMeasurement(measured(15_000));
+  ok(warn.length === 1 && warn[0].ruleId === 'token-budget:context-warning' && warn[0].severity === 'medium',
+    'analyzeMeasurement: Given 15,000 measured tokens, Then a medium context-warning');
+  const crit = analyzeMeasurement(measured(25_000));
+  ok(crit.length === 1 && crit[0].ruleId === 'token-budget:context-critical' && crit[0].severity === 'high',
+    'analyzeMeasurement: Given 25,000 measured tokens, Then a high context-critical');
+  ok(warn[0].evidence[0].file === 'CLAUDE.md', 'analyzeMeasurement: Then evidence names each measured file');
+
+  // Given no self-reported sessions at all, When the measurement is over the
+  // warning line, Then the sensor still fires — the gap this change closes.
+  const none = combinedFindings(measured(22_000), []);
+  ok(none.length === 1 && none[0].ruleId === 'token-budget:context-warning',
+    'combinedFindings: Given zero recorded sessions and 22k measured tokens, Then the warning still fires');
+
+  // Given a self-reported critical session but a small measurement, Then the
+  // measurement wins for thresholds (no duplicate ruleIds in history).
+  const selfReported = [{ at: '2026-08-01T00:00:00Z', commit: 'abc', totalTokens: 40000, contextTokens: 28000, completionTokens: 1 }];
+  ok(combinedFindings(measured(5_000), selfReported).length === 0,
+    'combinedFindings: Given a stale self-report over threshold and a small measurement, Then no threshold finding');
 }
 
 /* ---- generateReport ------------------------------------------------------- */

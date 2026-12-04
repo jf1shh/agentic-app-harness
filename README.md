@@ -157,7 +157,9 @@ commit's per-rule finding counts into the git-tracked `harness-history.json`, th
 non-blocking sensors have gone quiet for long enough to be a **promotion candidate** and which
 guardrails have **never once fired** — the same judgment call that promoted `unit-test-coverage`
 in §8, now surfaced by a command instead of a memory. It decides nothing on its own; `isBlocking()`
-still only changes by a human-reviewed PR.
+still only changes by a human-reviewed PR. CI records a snapshot on every push to master
+(`.github/workflows/harness-history.yml`) onto the `harness-history` branch, so the streak builds
+without anyone remembering to run `--record`.
 
 ---
 

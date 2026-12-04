@@ -11,7 +11,8 @@
 // Zero dependencies; run with:
 //   node scripts/test-app.test.mjs
 
-import { affectedApps } from './test-app.mjs';
+import { affectedApps, summarizePlaywrightReport } from './test-app.mjs';
+import { readFileSync } from 'node:fs';
 
 let failures = 0;
 const ok = (cond, label) => {
@@ -99,6 +100,32 @@ ok(
   eq(affectedApps(['', '  ', 'projects/mood-diner/x.ts'], APPS), ['mood-diner']),
   'blank entries are ignored rather than widening the scope',
 );
+
+/* ---- summarizePlaywrightReport: flakes are counted, not hidden by retries ---- */
+
+{
+  // Given a real Playwright 1.64 JSON report (trimmed) from a run with one
+  // test that failed then passed on retry, one hard failure, one pass and one skip
+  const report = JSON.parse(readFileSync(
+    new URL('./fixtures/playwright-report/flaky-report.json', import.meta.url), 'utf8'));
+  // When it is summarized
+  const s = summarizePlaywrightReport(report);
+  // Then the retried-then-passed test is counted as flaky and named
+  ok(s.flaky === 1, `Given one retried-then-passed test, Then flaky is 1 (got ${s.flaky})`);
+  ok(s.flakyTests.length === 1
+    && s.flakyTests[0] === '[chromium] e2e/a.spec.js:3 Given a flaky thing › When retried Then it passes',
+    `Then the flaky test is named with project, file:line and describe path (got ${JSON.stringify(s.flakyTests)})`);
+  ok(s.expected === 1 && s.unexpected === 1 && s.skipped === 1,
+    'Then passed / failed / skipped totals come from the report stats');
+  ok(s.flaky === report.stats.flaky, "Then the walked count agrees with Playwright's own stats.flaky");
+}
+
+{
+  // Given an empty or missing report, Then nothing is invented
+  const s = summarizePlaywrightReport({});
+  ok(s.flaky === 0 && s.expected === 0 && s.flakyTests.length === 0,
+    'Given an empty report, Then every count is 0');
+}
 
 /* ---- summary ---------------------------------------------------------------- */
 

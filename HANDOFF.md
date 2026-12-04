@@ -24,6 +24,24 @@ persistent encrypted LexiVault; address travel input resource limits/geocoding v
 revisit Elder Care plaintext fallback and multi-tab recovery/erasure behavior; validate
 infrastructure, Android devices, manual accessibility, and external data provenance separately.
 
+## Harness feedback and CI speed — 2026-12-04
+
+Branch `claude/project-thread-xzmnyt`. Four gaps from the December review:
+
+- History ledger: `.github/workflows/harness-history.yml` records `harness-history.mjs --record`
+  on every master push into the `harness-history` branch (master is PR-only). `--file=` points
+  the script at any ledger; the SDD Sentinel report reads the live one. The branch is created by
+  the first master push after merge.
+- Flakes: `test-app.mjs` runs Playwright with `--reporter=list,json` and prints a flaky count
+  (tests that passed only on retry) per run, adds it to the job summary, and raises a CI warning
+  annotation when it is above zero. Advisory only; retries are unchanged.
+- Token budget: thresholds now measure `CLAUDE.md` plus its `@` imports (≈4 chars/token) instead
+  of waiting for self-reported sessions, and the finding is sensed once per scan instead of once
+  per app. The CLAUDE.md command list moved to `docs/harness-commands.md` (24.5 KB → 16.8 KB).
+  The measurement is still ≈20.0k tokens (from ≈21.9k), over the 15k warning: `.agents/AGENTS.md` alone is
+  ≈14.7k. Slimming it is the next step and is not done here.
+- CI: Playwright browsers are cached per pinned Playwright version in `ci.yml`.
+
 ## Public portfolio alignment — 2026-10-12
 
 Jared confirmed the October 10 LinkedIn wording as the source for this update. README and portfolio About/footer now say 17 years at Liberty Mutual, 11 as senior appraiser; building with AI coding agents since March 2026; moving into AI enablement and product. The portfolio links https://www.linkedin.com/in/jaredfisher-ai/. Its spec, README, and existing contact browser checks are aligned.

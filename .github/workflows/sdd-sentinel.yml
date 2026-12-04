@@ -226,13 +226,20 @@ jobs:
         run: node ./scripts/harness-learn.mjs
 
       # Read-only and non-blocking: prints promotion candidates / never-fired
-      # guardrails from harness-history.json into the PR's CI log for
-      # visibility. Recording a new snapshot (--record) is a separate, opt-in
-      # step a human or agent runs and commits deliberately — see
-      # .agents/AGENTS.md §8, "Making Learn data-driven".
+      # guardrails into the PR's CI log for visibility. Reads the live ledger
+      # that harness-history.yml records on every master push (the
+      # `harness-history` branch), falling back to the seed committed on
+      # master before the ledger branch exists — see .agents/AGENTS.md §8,
+      # "Making Learn data-driven".
       - name: Harness History Report (informational — promotion candidates / never-fired guardrails)
-        shell: pwsh
-        run: node ./scripts/harness-history.mjs
+        shell: bash
+        run: |
+          LEDGER=harness-history.json
+          if git fetch --depth=1 origin harness-history 2>/dev/null; then
+            git show FETCH_HEAD:harness-history.json > "$RUNNER_TEMP/harness-history.json"
+            LEDGER="$RUNNER_TEMP/harness-history.json"
+          fi
+          node ./scripts/harness-history.mjs --file="$LEDGER"
 
       - name: Harness Verify Gate (blocks on guardrail regressions & missing specs)
         shell: pwsh
