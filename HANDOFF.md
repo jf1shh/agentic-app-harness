@@ -95,6 +95,7 @@ at `3278f7c` (and `cd48c22`): 31/35 caught (88.6%); harness tier alone 57.1%; th
 caught none of the 13 September bugs. Details and misses: `docs/seeded-bug-benchmark.md`. CI runs
 only the self-test, which rejects a hand-edited rate or a catalog seed with no recorded result.
 
-Open, not done here: two real test gaps the run found (`parseStored` returning the shared seed
-array in smart-recipe-app; `security-smoke.mjs` exiting 0 when every audit failed). Two misses are
-E2E-only (`app/page.tsx` in elder-care-planner); Playwright is not measured by the benchmark.
+Follow-up (same branch, after #424 merged): tests now cover the two real gaps the run found
+(Smart Recipe handing out the shared seed array; `security-smoke` exiting 0 when every audit
+failed, now via `exitCodeFor()`). Rate is 33/35 (94.3%). The two remaining misses are E2E-only
+(`app/page.tsx` in elder-care-planner); Playwright is not measured by the benchmark.

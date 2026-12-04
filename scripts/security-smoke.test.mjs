@@ -16,6 +16,7 @@ import {
   auditAll,
   generateReport,
   generateJsonReport,
+  exitCodeFor,
 } from './security-smoke.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -346,6 +347,17 @@ for (const response of [
   ok(!generateReport(report, { quiet: true }).allGreen, 'Given incomplete audit, When summarized, Then no green');
   ok(!generateJsonReport(report).apps[0].clean, 'Given incomplete audit, When exported, Then not clean');
 }
+
+/* ---- exitCodeFor ---------------------------------------------------------- */
+
+// main() exits with this code. A smoke run in which no audit completed must
+// not exit 0: CI and the doctor read the exit status, not the report text.
+const clean = { advisories: [], auditFailed: false, timedOut: false };
+ok(exitCodeFor([clean], 0) === 0, 'Given every audit clean, When exiting, Then exit 0');
+ok(exitCodeFor([clean], 2) === 1, 'Given advisories, When exiting, Then exit 1');
+ok(exitCodeFor([{ ...clean, auditFailed: true }], 0) === 2, 'Given every audit failed, When exiting, Then exit 2, not 0');
+ok(exitCodeFor([clean, { ...clean, timedOut: true }], 3) === 2, 'Given one audit timed out, When exiting, Then incomplete outranks advisories');
+ok(exitCodeFor([], 0) === 2, 'Given no app was audited, When exiting, Then exit 2');
 
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed.`);

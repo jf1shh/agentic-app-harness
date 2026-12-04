@@ -314,8 +314,13 @@ function main() {
     if (lines.length) process.stdout.write(lines.join('\n') + '\n');
   }
 
-  if (results.length === 0 || results.some((r) => r.auditFailed || r.timedOut)) process.exit(2);
-  if (total > 0) process.exit(1);
+  process.exit(exitCodeFor(results, total));
+}
+
+/** 2 = incomplete (no audit, or one failed/timed out), 1 = advisories found, 0 = clean. */
+export function exitCodeFor(results, total) {
+  if (results.length === 0 || results.some((r) => r.auditFailed || r.timedOut)) return 2;
+  return total > 0 ? 1 : 0;
 }
 
 const invokedDirectly = process.argv[1] && process.argv[1].endsWith('security-smoke.mjs');
