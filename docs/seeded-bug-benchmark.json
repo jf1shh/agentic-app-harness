@@ -1,5 +1,5 @@
 {
-  "commit": "cd48c228a71f04979ef5471208b41d659010f1df",
+  "commit": "ffba9b87fbb214cc19a30ea06f90685d5cb3a051",
   "node": "v22.23.5",
   "measuredGates": [
     {
@@ -255,7 +255,7 @@
       "evidence": {
         "enum-blast-radius": "BLAST-RADIUS gate FAILED.",
         "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'continuing_care_retirement' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; independent_living: string; assisted_living: strin",
-        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 4ms"
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 8ms"
       }
     },
     {
@@ -271,7 +271,7 @@
       "flaggedBy": [],
       "evidence": {
         "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'independent_living' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; assisted_living: string; memory_care: string; nursing_home",
-        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 7ms"
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 6ms"
       }
     },
     {
@@ -299,7 +299,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:elder-care-planner": "× Given an older asynchronous save, When a newer save completes first, Then the older result cannot overwrite it 7ms"
+        "unit-tests:elder-care-planner": "× Given an older asynchronous save, When a newer save completes first, Then the older result cannot overwrite it 6ms"
       }
     },
     {
@@ -353,7 +353,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:legal-financial-rag": "× Given concurrent audit actions, When appended, Then every entry extends one verifiable chain 26ms"
+        "unit-tests:legal-financial-rag": "× Given concurrent audit actions, When appended, Then every entry extends one verifiable chain 16ms"
       }
     },
     {
@@ -367,7 +367,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:legal-financial-rag": "× Given a query response, When its audit fingerprint is checked, Then it binds the actual answer and citation content 6ms"
+        "unit-tests:legal-financial-rag": "× Given a query response, When its audit fingerprint is checked, Then it binds the actual answer and citation content 5ms"
       }
     },
     {
@@ -381,7 +381,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:smart-recipe-app": "× When the query contains URL syntax, Then it stays within the search parameter 10ms"
+        "unit-tests:smart-recipe-app": "× When the query contains URL syntax, Then it stays within the search parameter 7ms"
       }
     },
     {
@@ -485,7 +485,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:mood-diner": "× Given a browser that denies storage access, When the tier is loaded, Then it returns \"free\" instead of throwing 6ms"
+        "unit-tests:mood-diner": "× Given a browser that denies storage access, When the tier is loaded, Then it returns \"free\" instead of throwing 5ms"
       }
     },
     {
@@ -499,7 +499,7 @@
       ],
       "flaggedBy": [],
       "evidence": {
-        "unit-tests:mood-diner": "× Given a corrupt balance of \"abc\", When credits are loaded, Then the full allowance is returned rather than NaN 4ms"
+        "unit-tests:mood-diner": "× Given a corrupt balance of \"abc\", When credits are loaded, Then the full allowance is returned rather than NaN 5ms"
       }
     },
     {
@@ -544,7 +544,7 @@
       "flaggedBy": [],
       "evidence": {
         "harness-learn": "✗ AGENTS.md tags '[guardrail: ease-in-on-enter]' but no such guardrail exists in harness-status.mjs (typo or removed rule).",
-        "doc-claims": "✗ line 221: doc claims \"10\" but node scripts/count-guardrails.mjs printed \"9\"",
+        "doc-claims": "✗ line 228: doc claims \"10\" but node scripts/count-guardrails.mjs printed \"9\"",
         "loop-stats": "LOOP-STATS gate FAILED.",
         "guardrail-integrity": "GUARDRAIL-INTEGRITY gate FAILED.",
         "script-self-test:scripts/harness-status.test.mjs": "✗ orphan test case 'ease-in-on-enter' — no matching guardrail"

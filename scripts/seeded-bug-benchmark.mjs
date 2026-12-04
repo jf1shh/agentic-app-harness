@@ -13,7 +13,7 @@
  *
  * Gates measured (all blocking in CI or in test-app.mjs):
  *   harness tier  harness-status --gate, harness-learn, check-doc-claims --gate,
- *                 check-loop-stats, check-peer-consistency, and the diff-shaped
+ *                 check-loop-stats, check-peer-consistency, check-lockfile-pins, and the diff-shaped
  *                 check-enum-blast-radius, check-guardrail-integrity and
  *                 check-secrets (run against the seed commit, empty PR body),
  *                 plus the self-test of any scripts/*.mjs the seed touches.
@@ -57,6 +57,7 @@ export const GATES = [
   { id: 'doc-claims', tier: 'harness', scope: 'repo', args: ['scripts/check-doc-claims.mjs', '--gate'] },
   { id: 'loop-stats', tier: 'harness', scope: 'repo', args: ['scripts/check-loop-stats.mjs'] },
   { id: 'peer-consistency', tier: 'harness', scope: 'repo', args: ['scripts/check-peer-consistency.mjs'] },
+  { id: 'lockfile-pins', tier: 'harness', scope: 'repo', args: ['scripts/check-lockfile-pins.mjs'] },
   { id: 'enum-blast-radius', tier: 'harness', scope: 'repo', args: ['scripts/check-enum-blast-radius.mjs', ...DIFF] },
   { id: 'guardrail-integrity', tier: 'harness', scope: 'repo', args: ['scripts/check-guardrail-integrity.mjs', ...DIFF] },
   { id: 'secrets', tier: 'harness', scope: 'repo', args: ['scripts/check-secrets.mjs', ...DIFF] },
