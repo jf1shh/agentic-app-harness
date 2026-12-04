@@ -1,6 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // BDD (Given -> When -> Then) E2E spec for destination autocomplete.
+
+// A fill that lands before hydration sets the DOM value with no React listener
+// attached, so no search is ever sent — and React then keeps that DOM value, so
+// the `toHaveValue` check below still passes. That made the keyboard tests
+// flaky (CI: 2 of 4 passed only on retry; locally 3 of 20 runs failed with zero
+// geocoding requests). page.tsx sets `data-theme` on <html> from a useEffect,
+// which only runs once the client has hydrated, so waiting for it proves the
+// listeners are attached (the "fill before hydration is swallowed" lesson in
+// .agents/AGENTS.md §6, rule 1).
+async function gotoHydrated(page: Page) {
+  await page.goto('/');
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-theme'));
+}
 test.describe('Destination Autocomplete', () => {
   test('Given the user types a destination, When Open-Meteo returns suggestions, Then a dropdown appears and selecting one fills the field', async ({ page }) => {
     await page.route('https://geocoding-api.open-meteo.com/v1/search**', (route) =>
@@ -15,7 +28,7 @@ test.describe('Destination Autocomplete', () => {
       })
     );
 
-    await page.goto('/');
+    await gotoHydrated(page);
     const dest = page.locator('#dest');
     await expect(dest).toBeVisible();
     // The input is React-controlled and initialized to "Hawaii"; a fill that
@@ -37,7 +50,7 @@ test.describe('Destination Autocomplete', () => {
   });
 
   test('Given a query shorter than 2 characters, When typed, Then no suggestions dropdown appears', async ({ page }) => {
-    await page.goto('/');
+    await gotoHydrated(page);
     const dest = page.locator('#dest');
     await expect(dest).toBeVisible();
     // Same hydration race as above — assert the value stuck, or a swallowed
@@ -62,7 +75,7 @@ test.describe('Destination Autocomplete', () => {
       })
     );
 
-    await page.goto('/');
+    await gotoHydrated(page);
     const dest = page.locator('#dest');
     await expect(async () => {
       await dest.fill('Par');
@@ -90,7 +103,7 @@ test.describe('Destination Autocomplete', () => {
       })
     );
 
-    await page.goto('/');
+    await gotoHydrated(page);
     const dest = page.locator('#dest');
     await expect(async () => {
       await dest.fill('Par');

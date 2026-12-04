@@ -6,6 +6,11 @@
 //   node scripts/harness-history.test.mjs
 
 import { analyze, cleanStreak, totalRunsTracking } from './harness-history.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 let failures = 0;
 function check(cond, msg) { if (!cond) { console.error(`✗ ${msg}`); failures++; } }
@@ -125,6 +130,31 @@ function run(commit, overrides = {}) {
   const { promotionCandidates, cleanRunCount } = analyze({ runs }, 10);
   check(cleanRunCount === 10, `cleanRunCount must exclude the dirty entry (got ${cleanRunCount}, want 10)`);
   check(promotionCandidates.some((c) => c.ruleId === 'missing-readme'), 'a dirty working-tree snapshot must not affect promotion-candidate analysis of committed history');
+}
+
+// --- CLI --file=: CI records into a ledger outside the working tree --------
+
+{
+  // Given a one-run ledger outside the repo and the committed seed file,
+  // When the CLI records and reports against --file=,
+  // Then the outside ledger gains this run and the committed seed is untouched.
+  const script = join(dirname(fileURLToPath(import.meta.url)), 'harness-history.mjs');
+  const seedPath = join(dirname(script), '..', 'harness-history.json');
+  const seedBefore = readFileSync(seedPath, 'utf8');
+  const dir = mkdtempSync(join(tmpdir(), 'harness-history-'));
+  const ledger = join(dir, 'ledger.json');
+  try {
+    writeFileSync(ledger, JSON.stringify({ schemaVersion: 1, runs: [run('external-c1', {})] }));
+    const out = execFileSync(process.execPath, [script, '--file=' + ledger, '--json'], { encoding: 'utf8' });
+    check(JSON.parse(out).historyRuns === 1, '--file= must make the report read the named ledger');
+    execFileSync(process.execPath, [script, '--record', '--file=' + ledger], { encoding: 'utf8' });
+    const recorded = JSON.parse(readFileSync(ledger, 'utf8'));
+    check(recorded.runs.length === 2 && recorded.runs[0].commit === 'external-c1',
+      `--record --file= must append to the named ledger (got ${recorded.runs.length} run(s))`);
+    check(readFileSync(seedPath, 'utf8') === seedBefore, '--record --file= must not write the committed harness-history.json');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 if (failures) {

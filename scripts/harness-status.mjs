@@ -903,7 +903,6 @@ function senseApp(app, projPathOverride, specPathOverride) {
       sensorApp, sensorProject.root),
     ({ app: sensorApp, project: sensorProject }) => senseUnitTests(
       sensorApp, sensorProject.root),
-    () => senseTokenBudget(),
   ]);
   for (const f of supplementalSensors({ app, project })) add(f);
 
@@ -947,7 +946,13 @@ export function collectStatus() {
 
   const severityRank = { high: 0, medium: 1, low: 2 };
   const findings = runPipeline(apps, [
-    (appNames) => appNames.flatMap((app) => senseApp(app)),
+    // The token budget measures repo-level files (CLAUDE.md and its imports),
+    // so it is sensed once per scan rather than once per app — inside the
+    // per-app chain it reported the same finding six times.
+    (appNames) => [
+      ...appNames.flatMap((app) => senseApp(app)),
+      ...senseTokenBudget().map((f) => ({ app: '(repo)', ...f })),
+    ],
     (allFindings) => allFindings.sort((a, b) =>
       (Number(isBlocking(b)) - Number(isBlocking(a))) ||
       (severityRank[a.severity] - severityRank[b.severity]) ||

@@ -133,13 +133,15 @@ N/A — harness scripts are CLI-only.
 - [x] `node scripts/harness-status.test.mjs` passes (self-tests cover all 10 guardrails).
 
 ### 7.5 Bonus — beyond the original spec
-- [x] Token Budget Tracker: `scripts/token-budget.mjs` + self-test + `senseTokenBudget()` sensor in harness-status.mjs + doctor check. Self-report via stdin (`--record`), non-blocking.
+- [x] Token Budget Tracker: `scripts/token-budget.mjs` + self-test + `senseTokenBudget()` sensor in harness-status.mjs + doctor check. Thresholds measure the always-loaded files (`CLAUDE.md` and its `@` imports, ≈4 chars/token); self-reported sessions (`--record`) feed only the trend check. Non-blocking, sensed once per scan.
 - [x] Security Smoke: `scripts/security-smoke.mjs` + self-test + doctor check. Runs `npm audit --json` per app.
 - [x] UI Quality Linting: two line-detectable guardrails (`ease-in-on-enter`, `text-truncate-missing`) with lesson bullets and self-test coverage.
 
 ## 8. Open Questions / Resolved Architecture
-- **Token Budget Tracker (2.4):** ✅ Resolved — self-report via `scripts/token-budget.mjs --record` (stdin JSON).
-  The harness never reads agent session logs from disk. Implemented as both a standalone CLI and a
+- **Token Budget Tracker (2.4):** ✅ Resolved — thresholds measure `CLAUDE.md` and the files it
+  `@`-imports directly (2026-12: no session was ever self-reported, so a self-report-only check
+  never fired while the context sat near 22k tokens). Self-report via `scripts/token-budget.mjs
+  --record` (stdin JSON) still feeds the trend check. The harness never reads agent session logs from disk. Implemented as both a standalone CLI and a
   `senseTokenBudget()` sensor integrated into harness-status.mjs.
 - **UI Quality Linting (2.7):** ✅ Two line-detectable guardrails implemented —
   `ease-in-on-enter` (Tailwind `ease-in`, Framer Motion `ease: "easeIn"`, CSS `cubic-bezier(0.4, 0, 1, 1)`)

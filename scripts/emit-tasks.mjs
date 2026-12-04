@@ -54,7 +54,7 @@ ${evidenceBlock(f)}
 ## Definition of done
 
 1. Read \`.agents/AGENTS.md\` and, if present, the app's spec before changing code.
-2. Make the change in \`projects/${f.app}\` (or the spec, if the spec is wrong — flag that in the PR).
+2. Make the change in ${f.app === '(repo)' ? 'the repo root files cited above' : `\`projects/${f.app}\``} (or the spec, if the spec is wrong — flag that in the PR).
 3. The acceptance gate above must pass:
    - \`guardrails\` / missing spec → \`node scripts/harness-status.mjs --gate\` exits 0 (this
      finding is **blocking**; the offending pattern must be gone from the cited files).
