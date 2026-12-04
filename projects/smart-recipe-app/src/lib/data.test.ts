@@ -25,6 +25,15 @@ describe('readInventory', () => {
     expect(inventory.map((i) => i.id)).toContain('inv-1');
   });
 
+  it('Given empty storage, When a caller mutates the returned seed inventory, Then the next read still returns the untouched seed', () => {
+    const first = readInventory();
+    first.push({ id: 'unsaved', name: 'Unsaved', category: 'Pantry', addedAt: '2026-01-01T00:00:00.000Z' });
+    first[0].name = 'Changed';
+    const second = readInventory();
+    expect(second).toHaveLength(5);
+    expect(second[0].name).toBe('Fresh Basil');
+  });
+
   it('Given a validly-stored inventory, When read, Then it returns exactly what was stored', () => {
     const stored = [{ id: 'x', name: 'Custom Item', category: 'Pantry', addedAt: '2026-01-01T00:00:00.000Z' }];
     localStorage.setItem('smart_recipe_inventory', JSON.stringify(stored));

@@ -302,7 +302,7 @@ export const SEEDS = [
     bug: 'security-smoke exits 0 when every audit failed, so CI reads an unscanned tree as safe.',
     edits: [{
       file: 'scripts/security-smoke.mjs',
-      find: '  if (results.length === 0 || results.some((r) => r.auditFailed || r.timedOut)) process.exit(2);\n',
+      find: '  if (results.length === 0 || results.some((r) => r.auditFailed || r.timedOut)) return 2;\n',
       replace: '',
     }],
   },
