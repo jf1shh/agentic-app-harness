@@ -69,8 +69,8 @@ npx playwright test e2e/a11y.spec.ts --project=chromium
 ```
 
 App-specific extras: `smart-recipe-app` has `npm run embed` (rebuilds the recipe corpus embeddings);
-`legal-financial-rag` has `npm run eval` (promptfoo retrieval-precision eval — also enforced in CI by
-`scripts/rag-eval-gate.mjs`, LLM-free, against a golden query set).
+`legal-financial-rag` has `npm run eval` (retrieval hit-rate eval — the same `scripts/rag-eval-gate.mjs`
+CI enforces, LLM-free, against a golden query set; it runs the search engine under Vitest).
 
 **The authoritative gate** — run this before every push, from the repo root, not per-app scripts in
 isolation (it wraps clean → security audit → lint → type-check → Vitest → Playwright + axe a11y, and

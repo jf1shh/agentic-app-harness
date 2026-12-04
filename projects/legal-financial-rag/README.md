@@ -98,7 +98,7 @@ npm run lint
 npm run test             # Vitest unit (encryption, PII redaction, chunking,
                          # RAG retrieval, privilege filtering, hash chain, sanitizer)
 npm run test:e2e         # Playwright BDD + axe a11y
-npm run eval             # promptfoo eval against docs in eval/
+npm run eval             # retrieval hit-rate gate over the golden queries in eval/
 npx cap sync android      # after npm run build, sync dist/ into the native project
 ```
 

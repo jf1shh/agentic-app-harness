@@ -1,4 +1,4 @@
-# LexiVault Retrieval-Precision Eval (promptfoo)
+# LexiVault Retrieval-Precision Eval
 
 A deterministic, **LLM-free** evaluation of LexiVault's hybrid search engine, wired
 into the harness as a **blocking gate**. It proves the retrieval *ranks the right
@@ -17,10 +17,15 @@ scores the ranking directly — no model, no network, stable in CI.
 | File | Role |
 |---|---|
 | `goldenset.json` | Single source of truth: 20 counsel queries → the document (+ section) that must be retrieved, including paraphrase / morphological-variant queries with low keyword overlap that stress the vector channel. Derived from `src/lib/datasets/authenticSampleDocs.ts`. |
-| `retrievalProvider.ts` | promptfoo custom provider. Indexes the sample corpus with the app's real `chunkDocument`, runs the production `searchHybrid`, returns ranked hits as JSON. |
-| `loadCases.js` | Generates promptfoo test cases from `goldenset.json` (no YAML duplication). |
-| `assertRetrieval.js` | Scores each case by **reciprocal rank** of the expected doc: `pass = in topK`, `score = 1/rank`. Mean score across cases = **MRR**. |
-| `promptfooconfig.yaml` | Ties provider + prompts + tests together. |
+| `retrieval.eval.ts` | Indexes the sample corpus with the app's real `chunkDocument`, runs the production `searchHybrid` once per golden query, and writes the ranked hits to a file. Makes no quality judgement itself. |
+| `vitest.config.ts` | Runs that one file under Vitest in a Node environment, separate from the app's jsdom unit suite. Vitest is only the TypeScript runner here. |
+| `scripts/rag-eval-gate.mjs` (repo root) | Scores each case by **reciprocal rank** of the expected doc (`hit = in topK`, `score = 1/rank`; mean score = **MRR**) and enforces the floors. Its scoring is self-tested by `scripts/rag-eval-gate.test.mjs`. |
+
+This ran on promptfoo until December 2026. The eval is deterministic and calls no model, and
+promptfoo was holding 629 of the lockfile's 1,727 packages and every critical advisory in the
+repo, so it was replaced with the files above. The golden set, the engine call, the scoring
+formula and both floors are unchanged, and the result was identical before and after
+(20/20, MRR 1.000).
 
 ## Metrics & thresholds
 
@@ -43,7 +48,7 @@ grows with corpus size.
 node scripts/rag-eval-gate.mjs
 #   or:  ./scripts/harness.ps1 rag-eval
 
-# From this app — the raw promptfoo eval (full table + scores):
+# From this app — the same gate:
 npm run eval
 ```
 
