@@ -45,3 +45,25 @@ phone size by `store-listing/capture-screenshots.mjs`).
 Open, not done here: the same backup-domain fix for MoodDiner, SmartPack and LexiVault; the
 `secret_suffix:` line for SmartPack, LexiVault and Elder Care Planner; the in-app polish listed in
 `PLAY-STORE-DEPLOY.md` §6.3. Keystore, secrets, Play Console and testers are owner-only.
+
+## Stale root overrides and doctor timeout — 2026-12-04
+
+Branch `claude/project-thread-v2mawd`. A read-only review found two places where the harness
+reported better than the truth; both are fixed here.
+
+- Root `overrides.next: "16.3.8"` and `overrides.vitest: "4.1.11"` were silently defeating the
+  apps' own pins (`next` 16.4.5 in three apps, `vitest` 4.1.12 in all six), so the Dependabot
+  bumps had merged green without changing what installed. Both overrides are removed and the
+  lockfile now resolves the pinned versions. New blocking gate `scripts/check-lockfile-pins.mjs`
+  (CI and pre-push) fails when an app's exact pin is not what the lockfile resolves. Lesson:
+  `.agents/lessons/a-root-override-outlives-the-bump-it-was-added-for.md` (60 lessons now).
+- `harness-doctor.mjs` killed the security smoke at its 10s default (the audit takes about 13s)
+  and reported "audit skipped (no package.json)". A timed-out check is now reported as a timeout,
+  the smoke has its own 60s limit, and the doctor's self-test drives `main()` against stub checks
+  (about 2s instead of 22s, with exact assertions).
+
+Open, not done here: the doctor now truthfully fails on the security smoke (45 high/critical
+advisory hits across the six per-app audits, mostly transitive dev tooling); `npm ls --all
+--package-lock-only` still lists four transitive `invalid` entries (`onnxruntime-web`, `uuid`,
+`eslint-visitor-keys`, `gcp-metadata`) that the new gate deliberately does not judge;
+`harness-history.json` has had no `--record` since August 23; six Dependabot PRs are open.

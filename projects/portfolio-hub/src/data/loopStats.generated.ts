@@ -8,7 +8,7 @@ import { LoopStats, LoopStatsSchema } from '../schemas';
 
 const RAW_LOOP_STATS: LoopStats = {
   "guardrailCount": 10,
-  "lessonCount": 59,
+  "lessonCount": 60,
   "appCount": 5
 };
 

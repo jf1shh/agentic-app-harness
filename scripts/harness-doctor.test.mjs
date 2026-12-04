@@ -4,14 +4,9 @@
 // right code. Zero dependencies; run with:
 //   node scripts/harness-doctor.test.mjs
 
-import { runCheck, runAllChecks, generateReport, generateJsonReport } from './harness-doctor.mjs';
-import { execSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { runCheck, runAllChecks, generateReport, generateJsonReport, main } from './harness-doctor.mjs';
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 let failures = 0;
 const pass = (msg) => console.log(`\u2713 ${msg}`);
@@ -142,100 +137,89 @@ const fail = (msg) => { console.error(`\u2717 ${msg}`); failures++; };
 }
 
 // ---------------------------------------------------------------------------
-// 9. Full CLI smoke test: doctor exits 0 on a clean repo
+// 9-10. CLI path (main) against stub checks.
+//
+// These used to spawn the real doctor, which re-ran every real gate (about
+// 22s, including a network audit) and then accepted any outcome because the
+// result depended on the repo's state. Stub checks make the outcome known, so
+// the exit code and the output can be asserted exactly.
 // ---------------------------------------------------------------------------
+const stub = (id, code, out = '') => ({
+  id, label: id, cmd: 'node',
+  args: ['-e', `console.log(${JSON.stringify(out)}); process.exit(${code})`],
+  extractSummary(stdout) { return stdout || null; },
+});
+const runMain = (args, checks) => {
+  let out = '';
+  const code = main(args, { checks, write: (s) => { out += s; } });
+  return { code, out };
+};
+
 {
-  try {
-    const out = execSync('node scripts/harness-doctor.mjs', {
-      cwd: join(__dirname, '..'),
-      encoding: 'utf8',
-      timeout: 30_000,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    if (!out.includes('All') || !out.includes('checks passed')) {
-      fail(`CLI smoke test: expected "All N checks passed" in output (got first 200 chars: "${out.slice(0, 200).trim()}")`);
-    } else {
-      pass('CLI smoke test: exits 0 on clean repo, reports all passed');
-    }
-  } catch (err) {
-    // The doctor may legitimately fail if there are existing findings in the
-    // repo (e.g. the unpinned-deps backlog). That's fine — the doctor is
-    // *reporting* correctly. The test just needs to confirm it runs without
-    // crashing.
-    const stdout = (err.stdout || '').trim();
-    const stderr = (err.stderr || '').trim();
-    if (stdout.includes('Harness Doctor') || stdout.includes('checks failed') || stdout.includes('checks passed')) {
-      pass(`CLI smoke test: doctor ran and reported (exit ${err.status}) — repo state determines pass/fail`);
-    } else if (stderr && (stderr.includes('Harness Doctor') || stderr.includes('checks failed'))) {
-      pass(`CLI smoke test: doctor ran and reported via stderr (exit ${err.status})`);
-    } else {
-      // If neither contains the doctor output, something unexpected happened
-      const output = `stdout: "${stdout.slice(0, 200)}" stderr: "${stderr.slice(0, 200)}"`;
-      fail(`CLI smoke test: unexpected output for exit ${err.status || '?'}: ${output}`);
-    }
-  }
+  // Given every check passes, When the doctor runs, Then it exits 0 and says so.
+  const green = runMain([], [stub('a', 0, 'fine'), stub('b', 0, 'fine')]);
+  if (green.code === 0 && green.out.includes('All 2 checks passed')) pass('main: exits 0 and reports "All 2 checks passed" when every check passes');
+  else fail(`main: all-green run should exit 0 with "All 2 checks passed" (exit ${green.code}, output "${green.out.slice(0, 200)}")`);
+
+  // Given one check fails, When the doctor runs, Then it exits 1 and counts it.
+  const red = runMain([], [stub('a', 0, 'fine'), stub('b', 2, 'broken')]);
+  if (red.code === 1 && red.out.includes('1/2 checks failed')) pass('main: exits 1 and reports "1/2 checks failed" when a check fails');
+  else fail(`main: one failing check should exit 1 with "1/2 checks failed" (exit ${red.code})`);
+
+  // Given --quiet, When a check fails, Then nothing is printed but the exit code still says so.
+  const quiet = runMain(['--quiet'], [stub('b', 2, 'broken')]);
+  if (quiet.code === 1 && quiet.out === '') pass('main --quiet: no output, exit code still 1');
+  else fail(`main --quiet: expected exit 1 and no output (exit ${quiet.code}, output "${quiet.out.slice(0, 80)}")`);
+}
+
+{
+  // Given --json, When a check fails, Then stdout is a JSON array carrying each result.
+  const { code, out } = runMain(['--json'], [stub('a', 0, 'fine'), stub('b', 2, 'broken')]);
+  let parsed = null;
+  try { parsed = JSON.parse(out); } catch { /* reported below */ }
+  if (
+    code === 1 && Array.isArray(parsed) && parsed.length === 2 &&
+    parsed[0].id === 'a' && parsed[0].passed === true &&
+    parsed[1].id === 'b' && parsed[1].passed === false && parsed[1].exitCode === 2
+  ) pass('main --json: valid JSON array with per-check id, passed and exitCode; exit code 1');
+  else fail(`main --json: unexpected result (exit ${code}, output "${out.slice(0, 200)}")`);
 }
 
 // ---------------------------------------------------------------------------
-// 10. Full CLI smoke test: --json mode
+// 11. Timeout handling: a killed check says it timed out, and nothing else.
 // ---------------------------------------------------------------------------
 {
-  try {
-    const out = execSync('node scripts/harness-doctor.mjs --json', {
-      cwd: join(__dirname, '..'),
-      encoding: 'utf8',
-      timeout: 30_000,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let parsed;
-    try {
-      parsed = JSON.parse(out);
-    } catch {
-      fail('CLI --json: output is not valid JSON');
-    }
-    if (parsed && Array.isArray(parsed) && parsed.length > 0) {
-      const hasExpected = parsed.every((r) => typeof r.id === 'string' && typeof r.passed === 'boolean');
-      if (hasExpected) pass('CLI --json: valid JSON array with id + passed fields');
-      else fail('CLI --json: entries missing id or passed fields');
-    } else {
-      fail(`CLI --json: expected array, got ${typeof parsed}`);
-    }
-  } catch (err) {
-    const stdout = (err.stdout || '').trim();
-    try {
-      const parsed = JSON.parse(stdout);
-      if (Array.isArray(parsed)) {
-        pass('CLI --json: valid JSON array even on non-zero exit');
-      } else {
-        fail(`CLI --json (non-zero exit): expected JSON array, got ${typeof parsed}`);
-      }
-    } catch {
-      fail(`CLI --json: output on exit ${err.status || '?'} is not valid JSON: "${stdout.slice(0, 200)}"`);
-    }
-  }
-}
-
-// ---------------------------------------------------------------------------
-// 11. Unit: timeout handling
-// ---------------------------------------------------------------------------
-{
-  // A check that hangs should be reported, not crash the doctor.
-  // We test the timeout path via a short timeout on a sleep command.
+  // Given a check that outlives its timeout and has printed nothing,
+  // When it is killed, Then the summary names the timeout — not whatever
+  // extractSummary makes of empty stdout. The real case: the security smoke
+  // was killed at 10s and reported as "audit skipped (no package.json)".
   const result = runCheck({
     id: 'timeout-test',
     label: 'timeout',
     cmd: 'node',
     args: ['-e', 'setTimeout(() => {}, 10000)'], // sleeps 10s
-    extractSummary() { return null; },
-  }, { timeoutMs: 500 }); // timeout at 0.5s
-  if (result.timedOut) {
-    pass('runCheck: marks timedOut=true on timeout');
-  } else if (!result.passed) {
-    // On some platforms spawnSync may kill with a signal instead of timeout
-    pass(`runCheck: handle long-running check (timedOut=${result.timedOut}, exitCode=${result.exitCode})`);
-  } else {
-    fail('runCheck: long-running check should not pass');
-  }
+    extractSummary(stdout) { return stdout ? 'ran' : 'audit skipped (no package.json)'; },
+  }, { timeoutMs: 500 });
+  if (result.timedOut && !result.passed) pass('runCheck: marks timedOut=true and fails on timeout');
+  else fail(`runCheck: a check killed by its timeout must be timedOut and failed (timedOut=${result.timedOut}, passed=${result.passed})`);
+  if (result.summary === 'timed out after 0.5s') pass('runCheck: a timed-out check is summarised as a timeout');
+  else fail(`runCheck: timeout summary should be "timed out after 0.5s" (got "${result.summary}")`);
+}
+
+{
+  // Given a check that declares its own timeout, When run under a shorter
+  // default, Then its own timeout wins (the security smoke needs longer than
+  // the fast gates do).
+  const result = runCheck({
+    id: 'own-timeout',
+    label: 'own timeout',
+    cmd: 'node',
+    args: ['-e', 'setTimeout(() => { console.log("done"); }, 1200)'],
+    timeoutMs: 5000,
+    extractSummary(stdout) { return stdout; },
+  }, { timeoutMs: 300 });
+  if (result.passed && result.summary === 'done') pass("runCheck: a check's own timeoutMs overrides the default");
+  else fail(`runCheck: per-check timeoutMs should override the default (passed=${result.passed}, timedOut=${result.timedOut})`);
 }
 
 // ---------------------------------------------------------------------------
