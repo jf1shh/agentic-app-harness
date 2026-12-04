@@ -85,3 +85,16 @@ advisory hits across the six per-app audits, mostly transitive dev tooling); `np
 --package-lock-only` still lists four transitive `invalid` entries (`onnxruntime-web`, `uuid`,
 `eslint-visitor-keys`, `gcp-metadata`) that the new gate deliberately does not judge;
 `harness-history.json` has had no `--record` since August 23; six Dependabot PRs are open.
+
+## Seeded-bug benchmark — 2026-12-04
+
+Branch `claude/project-thread-ep6qo1`. New informational tool `scripts/seeded-bug-benchmark.mjs`
+re-introduces 35 known bugs (one per guardrail, PR #41, each September 6 fix reverted, other
+LEARN lessons) one at a time in a throwaway worktree and records which gate catches each. Result
+at `3278f7c` (and `cd48c22`): 31/35 caught (88.6%); harness tier alone 57.1%; the `harness-status` scan alone
+caught none of the 13 September bugs. Details and misses: `docs/seeded-bug-benchmark.md`. CI runs
+only the self-test, which rejects a hand-edited rate or a catalog seed with no recorded result.
+
+Open, not done here: two real test gaps the run found (`parseStored` returning the shared seed
+array in smart-recipe-app; `security-smoke.mjs` exiting 0 when every audit failed). Two misses are
+E2E-only (`app/page.tsx` in elder-care-planner); Playwright is not measured by the benchmark.

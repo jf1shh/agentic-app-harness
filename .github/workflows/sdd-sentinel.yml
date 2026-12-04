@@ -45,6 +45,13 @@ jobs:
           node scripts/release-metadata.test.mjs
           node scripts/serve-dist.test.mjs
 
+      # Seeded-bug benchmark: the run itself needs installed app deps and takes
+      # minutes, so it stays a manual, informational command. Its scoring core
+      # and the committed catch-rate file are cheap to check, and are checked:
+      # a hand-edited rate or a catalog seed with no recorded result fails here.
+      - name: Seeded-Bug Benchmark Self-Test (verify the catch-rate record)
+        run: node scripts/seeded-bug-benchmark.test.mjs
+
       - name: Install RAG eval dependencies
         shell: pwsh
         run: |

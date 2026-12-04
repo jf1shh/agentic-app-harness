@@ -1,0 +1,603 @@
+{
+  "commit": "3278f7c981e84d0cfcf2939dfa0a414c34a865ea",
+  "node": "v22.23.5",
+  "measuredGates": [
+    {
+      "id": "harness-status-gate",
+      "tier": "harness"
+    },
+    {
+      "id": "harness-learn",
+      "tier": "harness"
+    },
+    {
+      "id": "doc-claims",
+      "tier": "harness"
+    },
+    {
+      "id": "loop-stats",
+      "tier": "harness"
+    },
+    {
+      "id": "peer-consistency",
+      "tier": "harness"
+    },
+    {
+      "id": "lockfile-pins",
+      "tier": "harness"
+    },
+    {
+      "id": "enum-blast-radius",
+      "tier": "harness"
+    },
+    {
+      "id": "guardrail-integrity",
+      "tier": "harness"
+    },
+    {
+      "id": "secrets",
+      "tier": "harness"
+    },
+    {
+      "id": "script-self-test",
+      "tier": "harness"
+    },
+    {
+      "id": "type-check",
+      "tier": "app"
+    },
+    {
+      "id": "unit-tests",
+      "tier": "app"
+    }
+  ],
+  "notMeasured": [
+    "lint",
+    "production build",
+    "Playwright E2E + axe"
+  ],
+  "baselineRed": [],
+  "summary": {
+    "seeds": 35,
+    "measured": 35,
+    "stale": 0,
+    "caught": 31,
+    "flagged": 0,
+    "missed": 4,
+    "catchRate": 88.6,
+    "harnessTierCatchRate": 57.1,
+    "nonGuardrailCatchRate": 84,
+    "byCategory": {
+      "guardrail": {
+        "seeds": 10,
+        "caught": 10,
+        "rate": 100
+      },
+      "pr-41": {
+        "seeds": 3,
+        "caught": 3,
+        "rate": 100
+      },
+      "september-review": {
+        "seeds": 13,
+        "caught": 10,
+        "rate": 76.9
+      },
+      "lesson": {
+        "seeds": 9,
+        "caught": 8,
+        "rate": 88.9
+      }
+    },
+    "byGate": {
+      "harness-status-gate": 11,
+      "harness-learn": 1,
+      "doc-claims": 1,
+      "loop-stats": 2,
+      "peer-consistency": 1,
+      "lockfile-pins": 1,
+      "enum-blast-radius": 1,
+      "guardrail-integrity": 2,
+      "secrets": 1,
+      "script-self-test": 5,
+      "type-check": 3,
+      "unit-tests": 12
+    }
+  },
+  "seeds": [
+    {
+      "id": "guardrail-viewport-no-zoom",
+      "category": "guardrail",
+      "source": ".agents/lessons/viewport-no-zoom.md",
+      "bug": "Viewport disables pinch zoom, failing WCAG 1.4.4 on phones.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-explicit-any",
+      "category": "guardrail",
+      "source": ".agents/lessons/explicit-any.md",
+      "bug": "Storage boundary typed as any, so a malformed store reaches the parser unchecked.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-root-service-worker",
+      "category": "guardrail",
+      "source": ".agents/lessons/root-service-worker.md",
+      "bug": "Service worker registered at /sw.js, which 404s under the Pages subpath.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-pbkdf2-salt-buffer",
+      "category": "guardrail",
+      "source": ".agents/lessons/pbkdf2-salt-buffer.md",
+      "bug": "PBKDF2 salt passed as the backing ArrayBuffer, which throws under Node 20 WebCrypto.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-responsive-grid",
+      "category": "guardrail",
+      "source": ".agents/lessons/responsive-grid.md",
+      "bug": "Inline two-column grid that cannot collapse on a phone.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-capacitor-absolute-base",
+      "category": "guardrail",
+      "source": ".agents/lessons/capacitor-absolute-base.md",
+      "bug": "Hardcoded Pages subpath as the bundler base; the Android WebView boots to a white screen.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-no-op-assertion",
+      "category": "guardrail",
+      "source": ".agents/lessons/no-op-assertion.md",
+      "bug": "An expect() with no matcher, which asserts nothing.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-unpinned-deps",
+      "category": "guardrail",
+      "source": ".agents/lessons/unpinned-deps.md",
+      "bug": "Caret range on react, so a fresh install can drift from the tested version.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-ease-in-on-enter",
+      "category": "guardrail",
+      "source": ".agents/lessons/ease-in-on-enter.md",
+      "bug": "Enter transition uses ease-in and feels sluggish.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "guardrail-text-truncate-missing",
+      "category": "guardrail",
+      "source": ".agents/lessons/text-truncate-missing.md",
+      "bug": "Text clipped by overflow-hidden + whitespace-nowrap with no ellipsis.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "pr41-enum-widened-without-consumers",
+      "category": "pr-41",
+      "source": ".agents/AGENTS.md §9.2 (PR #41)",
+      "bug": "CareTypeSchema gains a member; no consumer (labels, cost data, dropdown) is visited.",
+      "outcome": "caught",
+      "caughtBy": [
+        "enum-blast-radius",
+        "type-check",
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "enum-blast-radius": "BLAST-RADIUS gate FAILED.",
+        "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'continuing_care_retirement' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; independent_living: string; assisted_living: strin",
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 6ms"
+      }
+    },
+    {
+      "id": "pr41-label-record-missing-member",
+      "category": "pr-41",
+      "source": ".agents/AGENTS.md §9.2 (PR #41, costOfCare.ts)",
+      "bug": "A care type loses its label, so the methodology panel calls toLowerCase() on undefined.",
+      "outcome": "caught",
+      "caughtBy": [
+        "type-check",
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "type-check:elder-care-planner": "src/lib/data/costOfCare.ts:218:14 - error TS2741: Property 'independent_living' is missing in type '{ in_home_homemaker: string; in_home_health_aide: string; adult_day_care: string; assisted_living: string; memory_care: string; nursing_home",
+        "unit-tests:elder-care-planner": "× Given every member of the CareType contract, When labels are looked up, Then each has a non-empty label 5ms"
+      }
+    },
+    {
+      "id": "pr41-tautological-type-tripwire",
+      "category": "pr-41",
+      "source": ".agents/AGENTS.md §9.4 (PR #41, buyin.test.ts)",
+      "bug": "A \"drift tripwire\" that annotates a type against itself and can never fail.",
+      "outcome": "caught",
+      "caughtBy": [
+        "harness-status-gate"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-status-gate": "VERIFY gate FAILED: 1 blocking finding(s) must be resolved before merge."
+      }
+    },
+    {
+      "id": "sept-elder-stale-save-overwrites-newer",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (Elder Care overlapping async writes)",
+      "bug": "A slow encrypted save lands after a newer save or an erase and overwrites it.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:elder-care-planner": "× Given an older asynchronous save, When a newer save completes first, Then the older result cannot overwrite it 6ms"
+      }
+    },
+    {
+      "id": "sept-elder-unreadable-plan-overwritten",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (Elder Care overwrote unreadable stored plans)",
+      "bug": "Autosave runs after a failed restore and replaces the unreadable plan with defaults.",
+      "outcome": "missed",
+      "caughtBy": [],
+      "flaggedBy": [],
+      "evidence": {}
+    },
+    {
+      "id": "sept-elder-competing-device-keys",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (competing first-use tabs)",
+      "bug": "A late first-use tab replaces the stored device key, so plans saved under the winner stop decrypting.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:elder-care-planner": "× Given another tab has installed a key, When publishing a generated candidate, Then reuse the winner without overwriting it 4ms"
+      }
+    },
+    {
+      "id": "sept-mood-throwing-storage-getter",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (MoodDiner throwing localStorage property)",
+      "bug": "Reading window.localStorage throws when storage is blocked and the app crashes.",
+      "outcome": "caught",
+      "caughtBy": [
+        "type-check",
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "type-check:mood-diner": "src/lib/storage.ts(78,7): error TS6133: 'sessionStorage' is declared but its value is never read.",
+        "unit-tests:mood-diner": "× Given a denied localStorage getter, When acquiring persistence, Then use session memory without crashing 1ms"
+      }
+    },
+    {
+      "id": "sept-lexivault-audit-chain-fork",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (LexiVault concurrent audit actions)",
+      "bug": "Every audit entry links to the genesis entry, so the hash chain forks.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:legal-financial-rag": "× Given concurrent audit actions, When appended, Then every entry extends one verifiable chain 12ms"
+      }
+    },
+    {
+      "id": "sept-lexivault-fingerprint-unbound",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (LexiVault response fingerprint)",
+      "bug": "The response fingerprint ignores the answer and citations, so altered content keeps its hash.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:legal-financial-rag": "× Given a query response, When its audit fingerprint is checked, Then it binds the actual answer and citation content 8ms"
+      }
+    },
+    {
+      "id": "sept-recipe-raw-query-in-url",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (recipe search raw query in URL)",
+      "bug": "Search text goes into the request URL unencoded, so & or # rewrites the query.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:smart-recipe-app": "× When the query contains URL syntax, Then it stays within the search parameter 7ms"
+      }
+    },
+    {
+      "id": "sept-recipe-seed-array-shared",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (Smart Recipe mutated shared seed arrays)",
+      "bug": "Callers receive the seed array itself, so a failed save still changes the fallback catalog.",
+      "outcome": "missed",
+      "caughtBy": [],
+      "flaggedBy": [],
+      "evidence": {}
+    },
+    {
+      "id": "sept-recipe-write-failure-swallowed",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (Smart Recipe swallowed write failures)",
+      "bug": "A failed inventory write reports success, so the UI claims a save that never happened.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:smart-recipe-app": "× Given blocked writes, When adding inventory, Then report failure and preserve existing records 4ms"
+      }
+    },
+    {
+      "id": "sept-audit-failure-reported-clean",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (failed audits labeled clean)",
+      "bug": "An app whose npm audit failed is reported as clean in the JSON summary.",
+      "outcome": "caught",
+      "caughtBy": [
+        "script-self-test"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "script-self-test:scripts/security-smoke.test.mjs": "✗ Given incomplete audit, When exported, Then not clean"
+      }
+    },
+    {
+      "id": "sept-audit-failure-exit-zero",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (failed audits labeled clean)",
+      "bug": "security-smoke exits 0 when every audit failed, so CI reads an unscanned tree as safe.",
+      "outcome": "missed",
+      "caughtBy": [],
+      "flaggedBy": [],
+      "evidence": {}
+    },
+    {
+      "id": "sept-preview-server-malformed-url",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (preview server crash on malformed URL)",
+      "bug": "A malformed percent-encoded URL throws inside the request handler and kills the preview server.",
+      "outcome": "caught",
+      "caughtBy": [
+        "script-self-test"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "script-self-test:scripts/serve-dist.test.mjs": "Error: socket hang up"
+      }
+    },
+    {
+      "id": "sept-release-unknown-app",
+      "category": "september-review",
+      "source": "docs/monorepo-hardening.md (release inputs substituted into shell)",
+      "bug": "Release metadata accepts any app name from the tag and writes it to GITHUB_OUTPUT.",
+      "outcome": "caught",
+      "caughtBy": [
+        "script-self-test"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "script-self-test:scripts/release-metadata.test.mjs": "not ok 2 - Given hostile release input, When resolved, Then reject before emitting workflow outputs"
+      }
+    },
+    {
+      "id": "lesson-json-parse-null",
+      "category": "lesson",
+      "source": ".agents/lessons/json-parse-null-succeeds-so-a-try-catch-around-the-parse-is.md",
+      "bug": "A stored \"null\" parses fine and reaches render as the checked-items map.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:travel-packing-app": "× Given a stored literal \"null\", When it is parsed, Then an empty map is returned rather than null 3ms"
+      }
+    },
+    {
+      "id": "lesson-localstorage-throws-in-provider",
+      "category": "lesson",
+      "source": ".agents/lessons/localstorage-throws-it-does-not-merely-return-null-and-a.md",
+      "bug": "A storage read throws SecurityError at the root provider and blanks the app.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:mood-diner": "× Given a browser that denies storage access, When the tier is loaded, Then it returns \"free\" instead of throwing 5ms"
+      }
+    },
+    {
+      "id": "lesson-nan-credit-balance-persists",
+      "category": "lesson",
+      "source": ".agents/lessons/localstorage-throws-it-does-not-merely-return-null-and-a.md",
+      "bug": "A corrupt credit count parses to NaN and locks the user out across reloads.",
+      "outcome": "caught",
+      "caughtBy": [
+        "unit-tests"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "unit-tests:mood-diner": "× Given a corrupt balance of \"abc\", When credits are loaded, Then the full allowance is returned rather than NaN 6ms"
+      }
+    },
+    {
+      "id": "lesson-pagehide-flush-removed",
+      "category": "lesson",
+      "source": ".agents/lessons/a-debounced-autosave-loses-the-last-thing-typed.md",
+      "bug": "The last edit before closing the tab is lost because nothing flushes the debounced save.",
+      "outcome": "missed",
+      "caughtBy": [],
+      "flaggedBy": [],
+      "evidence": {}
+    },
+    {
+      "id": "lesson-guardrail-predicate-neutered",
+      "category": "lesson",
+      "source": ".agents/AGENTS.md §8 (guardrails are self-tested so the gate cannot silently rot)",
+      "bug": "A guardrail keeps its id and lesson but its predicate can never match.",
+      "outcome": "caught",
+      "caughtBy": [
+        "guardrail-integrity",
+        "script-self-test"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "guardrail-integrity": "GUARDRAIL-INTEGRITY gate FAILED.",
+        "script-self-test:scripts/harness-status.test.mjs": "✗ pbkdf2-salt-buffer: MISSED a known-bad line: salt: saltBytes.buffer,"
+      }
+    },
+    {
+      "id": "lesson-guardrail-deleted",
+      "category": "lesson",
+      "source": "scripts/check-guardrail-integrity.mjs (who guards the guards)",
+      "bug": "A guardrail is removed from GUARDRAILS outright.",
+      "outcome": "caught",
+      "caughtBy": [
+        "doc-claims",
+        "guardrail-integrity",
+        "harness-learn",
+        "loop-stats",
+        "script-self-test"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "harness-learn": "✗ AGENTS.md tags '[guardrail: ease-in-on-enter]' but no such guardrail exists in harness-status.mjs (typo or removed rule).",
+        "doc-claims": "✗ line 135: doc claims \"10\" but node scripts/count-guardrails.mjs printed \"9\"",
+        "loop-stats": "LOOP-STATS gate FAILED.",
+        "guardrail-integrity": "GUARDRAIL-INTEGRITY gate FAILED.",
+        "script-self-test:scripts/harness-status.test.mjs": "✗ orphan test case 'ease-in-on-enter' — no matching guardrail"
+      }
+    },
+    {
+      "id": "lesson-loop-stats-not-regenerated",
+      "category": "lesson",
+      "source": ".agents/lessons/the-rulebook-s-lesson-count-is-load-bearing-data-not.md",
+      "bug": "A lesson is added to the rulebook index without regenerating the portfolio loop stats.",
+      "outcome": "caught",
+      "caughtBy": [
+        "loop-stats"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "loop-stats": "LOOP-STATS gate FAILED."
+      }
+    },
+    {
+      "id": "lesson-split-react-peer-set",
+      "category": "lesson",
+      "source": ".agents/lessons/a-dependency-bump-is-only-safe-if-its-peers-move-with-it.md",
+      "bug": "react and react-dom land on different majors in one app.",
+      "outcome": "caught",
+      "caughtBy": [
+        "lockfile-pins",
+        "peer-consistency"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "peer-consistency": "PEER-CONSISTENCY gate FAILED.",
+        "lockfile-pins": "LOCKFILE-PINS gate FAILED."
+      }
+    },
+    {
+      "id": "lesson-committed-credential",
+      "category": "lesson",
+      "source": ".agents/AGENTS.md §11 (no secrets in source)",
+      "bug": "A cloud access key id is committed in source.",
+      "outcome": "caught",
+      "caughtBy": [
+        "secrets"
+      ],
+      "flaggedBy": [],
+      "evidence": {
+        "secrets": "SECRETS gate FAILED."
+      }
+    }
+  ]
+}
