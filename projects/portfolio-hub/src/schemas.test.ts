@@ -45,7 +45,7 @@ const validProject = {
   capacitorAndroid: true,
   monetized: false,
   specPath: 'specs/mood-diner-spec.md',
-  demoUrl: 'https://jf1shh.github.io/agentic-app-harness/mood-diner/',
+  demoUrl: 'https://jaredfisher.dev/agentic-app-harness/mood-diner/',
   githubUrl: 'https://github.com/jf1shh/agentic-app-harness',
   snippet: validSnippet,
 };

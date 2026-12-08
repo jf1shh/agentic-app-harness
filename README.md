@@ -8,7 +8,7 @@
   <a href="https://github.com/jf1shh/agentic-app-harness/actions/workflows/codeql.yml"><img src="https://github.com/jf1shh/agentic-app-harness/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://github.com/jf1shh/agentic-app-harness/actions/workflows/deploy-pages.yml"><img src="https://github.com/jf1shh/agentic-app-harness/actions/workflows/deploy-pages.yml/badge.svg" alt="Deploy Pages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jf1shh/agentic-app-harness" alt="MIT License"></a>
-  <a href="https://jf1shh.github.io/agentic-app-harness/"><img src="https://img.shields.io/badge/live-jf1shh.github.io-2ea44f" alt="Live on GitHub Pages"></a>
+  <a href="https://jaredfisher.dev/agentic-app-harness/"><img src="https://img.shields.io/badge/live-jaredfisher.dev-2ea44f" alt="Live on GitHub Pages"></a>
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ I spent 17 years at Liberty Mutual, 11 as senior appraiser, and started building
 enablement and product, and am open to Associate Product Manager, AI operations, and claims roles.
 
 [GitHub profile](https://github.com/jf1shh) · [LinkedIn](https://www.linkedin.com/in/jaredfisher-ai/) ·
-[Live portfolio](https://jf1shh.github.io/agentic-app-harness/) · [ClaimsRAG](https://github.com/jf1shh/claims-rag)
+[Live portfolio](https://jaredfisher.dev/agentic-app-harness/) · [ClaimsRAG](https://github.com/jf1shh/claims-rag)
 
 > September 6 review: [findings, fixes, and current validation](docs/monorepo-hardening.md).
 > These are portfolio demos. Automated accessibility checks are not certification;
@@ -60,11 +60,11 @@ A **spec-driven development (SDD) harness** for building and maintaining product
 It hosts six real, deployed applications and holds every one of them to the same enforced standard.
 
 <p align="center">
-  <a href="https://jf1shh.github.io/agentic-app-harness/">
+  <a href="https://jaredfisher.dev/agentic-app-harness/">
     <img src=".github/screenshots/portfolio-hub.png" alt="Agentic App Harness portfolio hub — spec-driven monorepo dashboard showing the five showcase apps that the hub itself makes six, dated test snapshots, automated accessibility checks, and Android container links" width="100%">
   </a>
   <br>
-  <sub>Live at <a href="https://jf1shh.github.io/agentic-app-harness/">jf1shh.github.io/agentic-app-harness</a></sub>
+  <sub>Live at <a href="https://jaredfisher.dev/agentic-app-harness/">jaredfisher.dev/agentic-app-harness</a></sub>
 </p>
 
 ---
@@ -76,36 +76,36 @@ Click any card to open the live app. Each one is a full deployment, not a demo s
 <table>
 <tr>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/">
+<a href="https://jaredfisher.dev/agentic-app-harness/">
 <img src=".github/graphics/portfolio-hub.svg" alt="Portfolio Hub" width="100%">
 </a>
 </td>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/mood-diner/">
+<a href="https://jaredfisher.dev/agentic-app-harness/mood-diner/">
 <img src=".github/graphics/mood-diner.svg" alt="MoodDiner" width="100%">
 </a>
 </td>
 </tr>
 <tr>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/travel-packing-app/">
+<a href="https://jaredfisher.dev/agentic-app-harness/travel-packing-app/">
 <img src=".github/graphics/travel-packing-app.svg" alt="Travel Packing App" width="100%">
 </a>
 </td>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/">
+<a href="https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/">
 <img src=".github/graphics/smart-recipe-app.svg" alt="Smart Recipe App" width="100%">
 </a>
 </td>
 </tr>
 <tr>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/legal-financial-rag/">
+<a href="https://jaredfisher.dev/agentic-app-harness/legal-financial-rag/">
 <img src=".github/graphics/legal-financial-rag.svg" alt="LexiVault" width="100%">
 </a>
 </td>
 <td width="50%">
-<a href="https://jf1shh.github.io/agentic-app-harness/elder-care-planner/">
+<a href="https://jaredfisher.dev/agentic-app-harness/elder-care-planner/">
 <img src=".github/graphics/elder-care-planner.svg" alt="Elder Care Planner" width="100%">
 </a>
 </td>
@@ -114,12 +114,12 @@ Click any card to open the live app. Each one is a full deployment, not a demo s
 
 | App | What it does | Live |
 |---|---|---|
-| **Portfolio Hub** | Master showcase portal linking the other five, with live loop stats and harness status | [Open ↗](https://jf1shh.github.io/agentic-app-harness/) |
-| **MoodDiner** | Restaurant recommender & table-booking engine — also ships as a real Android app | [Open ↗](https://jf1shh.github.io/agentic-app-harness/mood-diner/) |
-| **Travel Packing App** | Wardrobe & knapsack-weight packing optimizer, with in-browser ML background removal | [Open ↗](https://jf1shh.github.io/agentic-app-harness/travel-packing-app/) |
-| **Smart Recipe App** | Kitchen recipe manager & meal planner with a local semantic-search embedding corpus | [Open ↗](https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/) |
-| **LexiVault** (`legal-financial-rag`) | 100% client-side private RAG for legal & financial documents — zero query content leaves the device | [Open ↗](https://jf1shh.github.io/agentic-app-harness/legal-financial-rag/) |
-| **Elder Care Planner** | Care-cost, funding-runway & fair family-split planner — every headline figure carries its own confidence tag | [Open ↗](https://jf1shh.github.io/agentic-app-harness/elder-care-planner/) |
+| **Portfolio Hub** | Master showcase portal linking the other five, with live loop stats and harness status | [Open ↗](https://jaredfisher.dev/agentic-app-harness/) |
+| **MoodDiner** | Restaurant recommender & table-booking engine — also ships as a real Android app | [Open ↗](https://jaredfisher.dev/agentic-app-harness/mood-diner/) |
+| **Travel Packing App** | Wardrobe & knapsack-weight packing optimizer, with in-browser ML background removal | [Open ↗](https://jaredfisher.dev/agentic-app-harness/travel-packing-app/) |
+| **Smart Recipe App** | Kitchen recipe manager & meal planner with a local semantic-search embedding corpus | [Open ↗](https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/) |
+| **LexiVault** (`legal-financial-rag`) | 100% client-side private RAG for legal & financial documents — zero query content leaves the device | [Open ↗](https://jaredfisher.dev/agentic-app-harness/legal-financial-rag/) |
+| **Elder Care Planner** | Care-cost, funding-runway & fair family-split planner — every headline figure carries its own confidence tag | [Open ↗](https://jaredfisher.dev/agentic-app-harness/elder-care-planner/) |
 
 ---
 

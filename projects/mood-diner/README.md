@@ -4,7 +4,7 @@ A weather-, mood-, and occasion-aware restaurant recommender with a real-time re
 
 > Spec: [`specs/mood-diner-spec.md`](../../specs/mood-diner-spec.md) — the single source of truth.
 >
-> Live: <https://jf1shh.github.io/agentic-app-harness/mood-diner/>
+> Live: <https://jaredfisher.dev/agentic-app-harness/mood-diner/>
 
 ---
 

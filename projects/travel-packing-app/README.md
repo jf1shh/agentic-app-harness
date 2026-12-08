@@ -4,7 +4,7 @@ A Next.js wardrobe analyzer and packing optimizer. It pulls a live weather forec
 
 > Spec: [`specs/travel-packing-app-spec.md`](../../specs/travel-packing-app-spec.md) — the single source of truth.
 >
-> Live: <https://jf1shh.github.io/agentic-app-harness/travel-packing-app/>
+> Live: <https://jaredfisher.dev/agentic-app-harness/travel-packing-app/>
 
 ---
 

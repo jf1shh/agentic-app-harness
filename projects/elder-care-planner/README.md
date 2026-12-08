@@ -6,7 +6,7 @@ What care really costs, how long the money lasts, and how a family can share it.
 
 > Spec: [`specs/elder-care-planner-spec.md`](../../specs/elder-care-planner-spec.md) — the single source of truth (currently rev 13).
 >
-> Live: <https://jf1shh.github.io/agentic-app-harness/elder-care-planner/>
+> Live: <https://jaredfisher.dev/agentic-app-harness/elder-care-planner/>
 
 Android: [local APK build and testing instructions](ANDROID-LOCAL-BUILD.md).
 

@@ -148,7 +148,7 @@ describe('Given a fragment ready to hand to a sibling', () => {
     vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
     const fragment = `${SHARE_FRAGMENT_PREFIX}abc.def.ghi`;
     const url = new URL(buildShareUrl(fragment));
-    expect(url.origin).toBe('https://jf1shh.github.io');
+    expect(url.origin).toBe('https://jaredfisher.dev');
     expect(url.pathname).toBe('/agentic-app-harness/elder-care-planner/');
     expect(url.search).toBe('');
     expect(url.hash).toBe(`#${fragment}`);
