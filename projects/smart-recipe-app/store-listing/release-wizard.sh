@@ -209,7 +209,7 @@ SECRET_SUFFIX="_SMART_RECIPE_APP"
 KEY_ALIAS="upload"
 KEY_DNAME="CN=Smart Recipe, OU=Mobile, O=Agentic App Harness, C=US"
 CONSOLE_URL="https://play.google.com/console"
-PRIVACY_URL="https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/privacy.html"
+PRIVACY_URL="https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/privacy.html"
 PR_URL="https://github.com/jf1shh/agentic-app-harness/pull/408"
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

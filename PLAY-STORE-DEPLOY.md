@@ -52,7 +52,7 @@ keystore never lands in the working tree.
    - **Grow users → Store presence → Main store listing**: short + full description, icon
      (`icon-512.png`), feature graphic, the 5 phone screenshots. Category: **Food & Drink**.
    - **Policy and programs → App content**: Privacy policy
-     `https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/privacy.html`; App access →
+     `https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/privacy.html`; App access →
      *All functionality is available without special access*; Ads → *No*; Content rating → the IARC
      answers; Target audience → 13+ (not designed for children); Data safety → the README's
      **option 1** (declares in-app search text) unless you prefer option 2.
@@ -113,7 +113,7 @@ is done, what is verified, and the exact end-to-end release workflow.
 
 - `node scripts/harness-status.mjs --gate` → **0 findings** (passes).
 - All 5 privacy policies return HTTP 200 at
-  `https://jf1shh.github.io/agentic-app-harness/<app>/privacy.html`.
+  `https://jaredfisher.dev/agentic-app-harness/<app>/privacy.html`.
 - Every Android Release Bundle workflow run (on PRs) is green — the native
   Gradle build + `bundleRelease` compiles for all 5 apps in CI.
 - Every `android/` container is a complete Gradle project: `gradlew`,
@@ -247,7 +247,7 @@ apps:
 4. **Data Safety form** — use the pre-answered form content (cross-checked
    against the app's own privacy policy).
 5. **Privacy policy URL** — the hosted page:
-   `https://jf1shh.github.io/agentic-app-harness/<app>/privacy.html`
+   `https://jaredfisher.dev/agentic-app-harness/<app>/privacy.html`
 6. **Graphic assets** — feature graphic 1024×500 and screenshots 1080×1920
    live in each app's `store-listing/` folder.
 7. **Set up Play App Signing** (accept the defaults) — this is where your
@@ -279,13 +279,13 @@ you change the workflow.
 
 | App | Workflow file | Web build step | Artifact | Privacy policy URL |
 |---|---|---|---|---|
-| MoodDiner | `android-release.yml` | `npx vite build` | `mood-diner-release-aab` | `https://jf1shh.github.io/agentic-app-harness/mood-diner/privacy.html` |
+| MoodDiner | `android-release.yml` | `npx vite build` | `mood-diner-release-aab` | `https://jaredfisher.dev/agentic-app-harness/mood-diner/privacy.html` |
 | SmartPack | `android-release-travel-packing-app.yml` | `npm run build:capacitor` | `travel-packing-app-release-aab` | `…/travel-packing-app/privacy.html` |
 | Smart Recipe | `android-release-smart-recipe-app.yml` | `npm run build:capacitor` | `smart-recipe-app-release-aab` | `…/smart-recipe-app/privacy.html` |
 | LexiVault | `android-release-legal-financial-rag.yml` | `npx vite build` | `legal-financial-rag-release-aab` | `…/legal-financial-rag/privacy.html` |
 | Elder Care Planner | `android-release-elder-care-planner.yml` | `npm run build:capacitor` | `elder-care-planner-release-aab` | `…/elder-care-planner/privacy.html` |
 
-(`…` = `https://jf1shh.github.io/agentic-app-harness`)
+(`…` = `https://jaredfisher.dev/agentic-app-harness`)
 
 Signing credential resolution (identical in all 5 `android/app/build.gradle`):
 env vars first (`ANDROID_KEYSTORE_FILE/PASSWORD`, `ANDROID_KEY_ALIAS`,

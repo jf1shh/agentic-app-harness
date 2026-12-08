@@ -124,6 +124,6 @@ handed to the system browser, whose network behavior has its own privacy policy.
 - App access: no account or login required; review the actual form before submission.
 - Target audience: intended for adult family caregivers; Jared must confirm the intended ages.
 - Privacy policy: the local updated source is `public/privacy.html`. Its intended hosted URL is
-  `https://jf1shh.github.io/agentic-app-harness/elder-care-planner/privacy.html`; deployment and
+  `https://jaredfisher.dev/agentic-app-harness/elder-care-planner/privacy.html`; deployment and
   the live policy matching this revision must be verified before submission.
 - Support email: `xjaredfisher@gmail.com`, as already recorded in the app's policy/package metadata.

@@ -4,7 +4,7 @@ The central web portal for the **Agentic App Harness** monorepo — a master cat
 
 > Spec: [`specs/portfolio-hub-spec.md`](../../specs/portfolio-hub-spec.md) — the single source of truth.
 >
-> Live: <https://jf1shh.github.io/agentic-app-harness/>
+> Live: <https://jaredfisher.dev/agentic-app-harness/>
 
 ---
 
@@ -26,11 +26,11 @@ Author positioning matches Jared's October 10, 2026 LinkedIn update: claims expe
 
 | App | Category | Demo |
 |---|---|---|
-| `legal-financial-rag` | Legal | <https://jf1shh.github.io/agentic-app-harness/legal-financial-rag/> |
-| `mood-diner` | Dining | <https://jf1shh.github.io/agentic-app-harness/mood-diner/> |
-| `travel-packing-app` | Utility | <https://jf1shh.github.io/agentic-app-harness/travel-packing-app/> |
-| `smart-recipe-app` | Kitchen | <https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/> |
-| `elder-care-planner` | Family Finance | <https://jf1shh.github.io/agentic-app-harness/elder-care-planner/> |
+| `legal-financial-rag` | Legal | <https://jaredfisher.dev/agentic-app-harness/legal-financial-rag/> |
+| `mood-diner` | Dining | <https://jaredfisher.dev/agentic-app-harness/mood-diner/> |
+| `travel-packing-app` | Utility | <https://jaredfisher.dev/agentic-app-harness/travel-packing-app/> |
+| `smart-recipe-app` | Kitchen | <https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/> |
+| `elder-care-planner` | Family Finance | <https://jaredfisher.dev/agentic-app-harness/elder-care-planner/> |
 
 The catalog data is contract-first — `ProjectItemSchema` (in `src/schemas.ts`) is parsed on every load via `ProjectItemSchema.parse(item)`, so a typo or schema drift breaks the build, not the UI.
 

@@ -18,7 +18,7 @@ const RAW_PROJECTS: ProjectItem[] = [
     capacitorAndroid: true,
     monetized: false,
     specPath: 'specs/legal-financial-rag-spec.md',
-    demoUrl: 'https://jf1shh.github.io/agentic-app-harness/legal-financial-rag/',
+    demoUrl: 'https://jaredfisher.dev/agentic-app-harness/legal-financial-rag/',
     githubUrl: 'https://github.com/jf1shh/agentic-app-harness/tree/master/projects/legal-financial-rag',
     snippet: {
       language: 'typescript',
@@ -68,7 +68,7 @@ const RAW_PROJECTS: ProjectItem[] = [
     capacitorAndroid: true,
     monetized: false,
     specPath: 'specs/mood-diner-spec.md',
-    demoUrl: 'https://jf1shh.github.io/agentic-app-harness/mood-diner/',
+    demoUrl: 'https://jaredfisher.dev/agentic-app-harness/mood-diner/',
     githubUrl: 'https://github.com/jf1shh/agentic-app-harness/tree/master/projects/mood-diner',
     snippet: {
       language: 'typescript',
@@ -113,7 +113,7 @@ const RAW_PROJECTS: ProjectItem[] = [
     capacitorAndroid: true,
     monetized: false,
     specPath: 'specs/travel-packing-app-spec.md',
-    demoUrl: 'https://jf1shh.github.io/agentic-app-harness/travel-packing-app/',
+    demoUrl: 'https://jaredfisher.dev/agentic-app-harness/travel-packing-app/',
     githubUrl: 'https://github.com/jf1shh/agentic-app-harness/tree/master/projects/travel-packing-app',
     snippet: {
       language: 'typescript',
@@ -157,7 +157,7 @@ const RAW_PROJECTS: ProjectItem[] = [
     capacitorAndroid: false,
     monetized: false,
     specPath: 'specs/smart-recipe-app.md',
-    demoUrl: 'https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/',
+    demoUrl: 'https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/',
     githubUrl: 'https://github.com/jf1shh/agentic-app-harness/tree/master/projects/smart-recipe-app',
     snippet: {
       language: 'typescript',
@@ -208,7 +208,7 @@ export function recommendRecipes(inventory: InventoryItem[], recipes: RecipeEntr
     capacitorAndroid: false,
     monetized: false,
     specPath: 'specs/elder-care-planner-spec.md',
-    demoUrl: 'https://jf1shh.github.io/agentic-app-harness/elder-care-planner/',
+    demoUrl: 'https://jaredfisher.dev/agentic-app-harness/elder-care-planner/',
     githubUrl: 'https://github.com/jf1shh/agentic-app-harness/tree/master/projects/elder-care-planner',
     snippet: {
       language: 'typescript',

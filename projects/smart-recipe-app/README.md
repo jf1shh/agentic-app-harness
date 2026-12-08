@@ -4,7 +4,7 @@ A local-first, privacy-focused kitchen assistant. Track your fridge and pantry, 
 
 > Spec: [`specs/smart-recipe-app.md`](../../specs/smart-recipe-app.md) — the single source of truth.
 >
-> Live: <https://jf1shh.github.io/agentic-app-harness/smart-recipe-app/>
+> Live: <https://jaredfisher.dev/agentic-app-harness/smart-recipe-app/>
 
 ---
 

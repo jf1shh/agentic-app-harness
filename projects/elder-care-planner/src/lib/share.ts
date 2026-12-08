@@ -171,7 +171,7 @@ export function extractShareFragment(hash: string): string | null {
 export function buildShareUrl(fragment: string): string {
   if (typeof window === 'undefined') return `#${fragment}`;
   if (Capacitor.isNativePlatform()) {
-    return `https://jf1shh.github.io${pagesBasePath}/#${fragment}`;
+    return `https://jaredfisher.dev${pagesBasePath}/#${fragment}`;
   }
   return `${window.location.origin}${window.location.pathname}#${fragment}`;
 }

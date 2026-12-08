@@ -153,7 +153,7 @@ tags:
 - a `<noscript>` block with the page title, the meta description, the hero's one-line bio and the
   five app links with their `projectsData.ts` descriptions, in plain HTML;
 - one JSON-LD `SoftwareSourceCode` block (`hasPart`: one `WebApplication` per app) whose `author`
-  is `{"@id": "https://jf1shh.github.io/#person"}`, the Person defined on the root portfolio site;
+  is `{"@id": "https://jaredfisher.dev/#person"}`, the Person defined on the root portfolio site;
 - `<link rel="canonical">` and `<link rel="alternate" type="text/plain">` to the root `/llms.txt`.
 
 Rules: every value in these blocks must already be shown on the page or in the README. No hidden
