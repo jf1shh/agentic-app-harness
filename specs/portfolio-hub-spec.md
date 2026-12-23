@@ -13,6 +13,7 @@ The **Portfolio Showcase Hub** (`projects/portfolio-hub`) is a master showcase w
 - **Monetization & Play Store Readiness Badges**: Highlights PWA status, Capacitor Android container availability, and freemium subscription architecture.
 - **Applied ML / Retrieval Architecture Detail**: for any project whose app runs a real ML or retrieval pipeline (currently `legal-financial-rag`, `smart-recipe-app`), the card carries an optional `mlArchitecture` block — an approach summary, an ordered list of pipeline steps each citing a real `projects/<app>/...` source path, and (where one exists) the eval/quality methodology that gates it in CI. Rendered as its own expandable disclosure next to the code snippet, not folded into the tagline — a reader must be able to tell "uses embeddings" from "here is the exact pipeline and how its precision is measured, kept honest by the same real-path-citation discipline as the code snippet (`portfolioData.test.ts` asserts every `sourcePath` starts inside that project's own directory)."
 - **Case Studies**: a section presenting real production incidents from this monorepo's own history — problem, root cause, fix, and the exact mechanism that now catches a recurrence — sourced from `.agents/AGENTS.md` §6/§9. Every case study names either a guardrail id (which must exist in `scripts/harness-status.mjs`'s `GUARDRAILS` array) or another concrete enforcement mechanism (a script path that must exist on disk); a unit test verifies the citation is real, the same discipline as the snippet source-path check above — a fabricated "lesson learned" is worse than none.
+- **"Try to break it" page** (`/break-it/`): a visitor picks one of the harness's seeded bugs, plants it, and sees which check blocks it or that it got through. See §5.
 - **Loop Dashboard**: a small stats panel — number of guardrails, number of documented `.agents/AGENTS.md` §6 lessons, apps under management — computed by a generator script reading `.agents/AGENTS.md` and `scripts/harness-status.mjs` directly, never hand-typed, with a Vitest test that recomputes the same counts from the same source files and fails the build on drift between the committed generated data and the source of truth.
 - **Author & Contact**: the header and footer credit the site's author by name/title and link a GitHub profile and a contact email — this is a portfolio site for a specific person, not an anonymous project showcase. Current positioning: claims expert moving into AI enablement and product; 17 years at Liberty Mutual, 11 as senior appraiser; building with AI coding agents since March 2026. LinkedIn: https://www.linkedin.com/in/jaredfisher-ai/. Do not present AI Product Manager as a previously held professional title.
 
@@ -136,6 +137,44 @@ disclosures, or its verification-metrics box changed — those were already skim
 (`<details>`/`<summary>`, closed by default) and are the pattern this revision extends, not replaces.
 `SkillsGrid` and `CaseStudySection` already followed this same collapsed-summary-first pattern before
 this revision and needed no structural change, only shorter intro copy.
+
+## 5. "Try to break it" page (2026-12-23)
+
+Requested by the site's author on 2026-12-23. The audience is hiring managers and AI leads. The page
+turns the seeded-bug benchmark (`docs/seeded-bug-benchmark.md`) into something a visitor can try.
+
+### 5.1 What it does
+- **Own URL**: `/agentic-app-harness/break-it/`, a second Vite HTML entry (`break-it/index.html`), so
+  it can be shared by itself. The hub links to it from the hero. `#<bug-id>` selects a bug, on load
+  and on `hashchange`.
+- **Bug picker**: every seed in `scripts/seeded-bugs.catalog.mjs`, with a plain-language title,
+  filterable by all / got through / app / harness.
+- **Plant the bug**: shows the real edit (removed and added lines, with file path), then steps
+  through the checks and ends on **Blocked** or **Got through**, with the recorded output line.
+  `prefers-reduced-motion` skips the stepping.
+- **Write your own bad line**: runs the harness's line rules on what the visitor types, in the
+  browser. Nothing typed is stored or sent.
+- **Limits** are on the page: what the benchmark did not run, and how many bugs the harness's own
+  scripts caught without the apps' type-check and unit tests.
+
+### 5.2 Honesty rules
+- A result from the benchmark is labelled **recorded**, with the commit it ran at. Only the line
+  rules may be labelled **live**, because only they run in the visitor's browser.
+- The bugs that got through are shown as prominently as the rest, never hidden behind a filter.
+- Counts and verdicts come from `docs/seeded-bug-benchmark.json`, never typed by hand. Only the titles, impacts
+  and check descriptions (`src/data/breakItCopy.ts`) are hand-written.
+
+### 5.3 Data
+- `scripts/generate-break-it.mjs` writes `src/data/breakIt.generated.json` (seeds joined to results,
+  validated by `BreakItDataSchema`) and `src/data/lineRules.generated.mjs` (the real `test`
+  functions from `GUARDRAILS`, copied by the generator because `harness-status.mjs` needs `node:fs`).
+- `breakIt.test.ts` regenerates both and fails on drift. It also runs every guardrail seed through
+  the copied rules: the planted line must trip its own rule and the original must not.
+- The one seed that plants a credential is masked by the generator, so no key-shaped string ships.
+
+### 5.4 Color
+Extends §4.2 for this page only: cyan marks a blocked bug (the harness's check worked). Red marks
+the planted line and a bug that got through.
 
 ## September 6 evidence accuracy
 

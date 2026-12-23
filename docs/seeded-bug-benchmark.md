@@ -92,7 +92,8 @@ reverted code left `sessionStorage` unused. The Vitest catch on the same seed is
   to the results file.
 - The full run needs installed app dependencies and takes about three minutes, so it is a manual,
   informational command, like `run-mutation.mjs`. Re-run it after adding a seed or changing a
-  gate, then commit the updated JSON.
+  gate, then commit the updated JSON. Also run `npm run generate:break-it` in
+  `projects/portfolio-hub`, whose "Try to break it" page shows these results.
 
 ```
 node scripts/seeded-bug-benchmark.mjs                # full run, rewrites the results file
