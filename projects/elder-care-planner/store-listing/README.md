@@ -126,4 +126,4 @@ handed to the system browser, whose network behavior has its own privacy policy.
 - Privacy policy: the local updated source is `public/privacy.html`. Its intended hosted URL is
   `https://jaredfisher.dev/agentic-app-harness/elder-care-planner/privacy.html`; deployment and
   the live policy matching this revision must be verified before submission.
-- Support email: `xjaredfisher@gmail.com`, as already recorded in the app's policy/package metadata.
+- Support email: `jared@jaredfisher.dev`, as already recorded in the app's policy/package metadata.

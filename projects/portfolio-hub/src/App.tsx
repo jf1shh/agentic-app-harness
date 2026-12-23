@@ -117,7 +117,7 @@ export const App: React.FC = () => {
                 <Linkedin size={18} /> Connect on LinkedIn
               </a>
               <a
-                href="mailto:xjaredfisher@gmail.com"
+                href="mailto:jared@jaredfisher.dev"
                 className="btn-secondary"
                 style={{ textDecoration: 'none' }}
               >
@@ -204,8 +204,8 @@ export const App: React.FC = () => {
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}>
             <Linkedin size={16} /> LinkedIn
           </a>
-          <a href="mailto:xjaredfisher@gmail.com" style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}>
-            <Mail size={16} /> xjaredfisher@gmail.com
+          <a href="mailto:jared@jaredfisher.dev" style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}>
+            <Mail size={16} /> jared@jaredfisher.dev
           </a>
         </div>
         Agentic App Harness • Built with React, Vite, TypeScript, Vitest, Playwright & Capacitor • Prepared for Google Play Store Submission

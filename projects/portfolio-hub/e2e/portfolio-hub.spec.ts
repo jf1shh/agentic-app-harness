@@ -138,7 +138,7 @@ test.describe('BDD Spec: Master Portfolio Showcase Hub Portal', () => {
     await expect(githubLink).toBeVisible();
     const linkedinLink = page.locator('footer a[href="https://www.linkedin.com/in/jaredfisher-ai/"]');
     await expect(linkedinLink).toBeVisible();
-    const mailLink = page.locator('footer a[href="mailto:xjaredfisher@gmail.com"]');
+    const mailLink = page.locator('footer a[href="mailto:jared@jaredfisher.dev"]');
     await expect(mailLink).toBeVisible();
   });
 
