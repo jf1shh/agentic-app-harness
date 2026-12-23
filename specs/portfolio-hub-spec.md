@@ -172,9 +172,16 @@ turns the seeded-bug benchmark (`docs/seeded-bug-benchmark.md`) into something a
   the copied rules: the planted line must trip its own rule and the original must not.
 - The one seed that plants a credential is masked by the generator, so no key-shaped string ships.
 
-### 5.4 Color
-Extends §4.2 for this page only: cyan marks a blocked bug (the harness's check worked). Red marks
-the planted line and a bug that got through.
+### 5.4 Look (proposed 2026-12-23, awaiting the author's approval)
+The author asked for the page to match his two other brands and still be different. It shares the
+skeleton of jaredfisher.dev and urpackage.net (`BRAND.md` in `jf1shh/jf1shh`) and does not use §4's look:
+- **Shared**: self-hosted Inter and JetBrains Mono (an exception to §4.3, for this page only), near-black
+  with a day mode, hairline borders, `//` labels, a counter row, a JF_ mark linking to jaredfisher.dev.
+  The day/night choice uses the same `theme` storage key as jaredfisher.dev, which shares the origin.
+- **Its own**: a red accent, a JetBrains Mono headline, and a wall with one square per bug that shows
+  the result at a glance. The wall is hidden from assistive technology; the list beside the bug is the
+  accessible control.
+- Red marks the bug (planted line, got through). Cyan marks the catch.
 
 ## September 6 evidence accuracy
 

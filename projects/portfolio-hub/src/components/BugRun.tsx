@@ -62,10 +62,10 @@ export const BugRun: React.FC<BugRunProps> = ({ bug, targetName, onNext }) => {
       ))}
 
       <div className="bi-row">
-        <button type="button" className="btn-primary" onClick={plant} disabled={running}>
+        <button type="button" className="bi-btn bi-btn-primary" onClick={plant} disabled={running}>
           {running ? 'Checking' : done ? 'Replay' : 'Plant this bug'}
         </button>
-        {done && <button type="button" className="btn-secondary" onClick={onNext}>Next bug</button>}
+        {done && <button type="button" className="bi-btn" onClick={onNext}>Next bug</button>}
       </div>
 
       {step !== null && (
@@ -84,7 +84,7 @@ export const BugRun: React.FC<BugRunProps> = ({ bug, targetName, onNext }) => {
           <div role="status" ref={verdictRef}>
             {done && (
               <div className="bi-verdict" data-outcome={bug.outcome}>
-                <p className="font-display bi-verdict-word">{blockers.length ? 'Blocked' : 'Got through'}</p>
+                <p className="bi-verdict-word">{blockers.length ? 'Blocked' : 'Got through'}</p>
                 {blockers.length ? (
                   <>
                     <p>

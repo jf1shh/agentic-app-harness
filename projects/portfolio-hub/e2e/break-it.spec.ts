@@ -77,4 +77,22 @@ test.describe('BDD Spec: Try to break it', () => {
       await expect(page.locator('#bug-heading')).not.toHaveText(title ?? '');
     }
   });
+
+  test('Given night mode, When the visitor switches to day mode and reloads, Then day mode stays and passes axe', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await page.goto('/break-it/');
+    await page.getByRole('button', { name: 'Switch to day mode' }).click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.getByRole('button', { name: 'Plant this bug' }).click();
+    await expect(page.locator('.bi-verdict')).toBeVisible();
+    expect((await audit(page)).violations).toEqual([]);
+  });
+
+  test('Given the wall of bugs, When a red square is clicked, Then a bug that got through opens', async ({ page }) => {
+    await page.goto('/break-it/');
+    await expect(page.locator('.bi-wall a')).toHaveCount(35);
+    await page.locator('.bi-wall a[data-outcome="missed"]').first().click();
+    await expect(page.locator('#bug-heading')).toHaveText('A damaged care plan is replaced with a blank one');
+  });
 });

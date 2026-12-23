@@ -14,8 +14,8 @@ export const LineTester: React.FC = () => {
   const broken = rulesBrokenBy(text);
 
   return (
-    <section aria-labelledby="tester-heading" className="glass-panel bi-panel">
-      <h2 id="tester-heading" className="font-display bi-h2">Write your own bad line</h2>
+    <section aria-labelledby="tester-heading" className="bi-panel">
+      <h2 id="tester-heading" className="bi-h2">Write your own bad line</h2>
       <p className="bi-muted">
         These are the harness&apos;s {LINE_RULES.length} real line rules, running live in your browser. Delete the
         {' '}<code>^</code> below and watch the line pass. Nothing you type is stored or sent.
