@@ -47,6 +47,9 @@ never the one who signs off on it — it opens a PR, a human merges. Same "verif
 document the precedent, separate the doer from the signer" logic, aimed at code review instead of
 claims review.
 
+**Want to test it yourself?** [Try to break it](https://jaredfisher.dev/agentic-app-harness/break-it/):
+plant one of 35 known bugs and see which check blocks it, or that it got through.
+
 **Skimming?** The live apps are in [🌐 Live Showcase](#-live-showcase) below — click through, each
 one is a real deployment. **Want the mechanism, not the summary?** The full governance policy this
 section compresses is [`.agents/AGENTS.md`](.agents/AGENTS.md) §8–9.

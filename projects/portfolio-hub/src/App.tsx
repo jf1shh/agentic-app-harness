@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { PROJECTS_DATA, ProjectItem } from './data/projectsData';
+import { BREAK_IT } from './data/breakIt';
 import { LOOP_STATS } from './data/loopStats.generated';
 import { ProjectCard } from './components/ProjectCard';
 import { SpecModal } from './components/SpecModal';
 import { SkillsGrid } from './components/SkillsGrid';
 import { CaseStudySection } from './components/CaseStudySection';
 import { useCountUp } from './hooks/useCountUp';
-import { Layers, Github, Mail, Linkedin } from 'lucide-react';
+import { Bug, Layers, Github, Mail, Linkedin } from 'lucide-react';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/jaredfisher-ai/';
 
 const TOTAL_UNIT_TESTS = PROJECTS_DATA.reduce((sum, p) => sum + p.metrics.unitTests, 0);
+const BUGS_BLOCKED = BREAK_IT.bugs.filter((b) => b.outcome === 'caught').length;
 const TOTAL_E2E_TESTS = PROJECTS_DATA.reduce((sum, p) => sum + p.metrics.e2eTests, 0);
 
 interface AnimatedStatProps {
@@ -125,6 +127,15 @@ export const App: React.FC = () => {
               </a>
             </div>
           </div>
+        </div>
+
+        <div id="break-it-callout" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1.5rem', marginBottom: '1.5rem', borderTop: '1px solid var(--border-color)' }}>
+          <p style={{ color: 'var(--text-body)', flex: '1 1 320px' }}>
+            We put {BREAK_IT.bugs.length} known bugs back into this code on purpose. The checks blocked {BUGS_BLOCKED}.
+          </p>
+          <a href={`${import.meta.env.BASE_URL}break-it/`} className="btn-secondary" style={{ textDecoration: 'none' }}>
+            <Bug size={18} /> Try to break it
+          </a>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(130px, 100%), 1fr))', gap: '0.75rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-color)' }}>

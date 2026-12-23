@@ -39,4 +39,14 @@ test.describe('BDD Spec: Production bundle boots at its deploy origin', () => {
     // And every asset the document referenced resolved
     expect(failed, `failed requests under the deploy subpath:\n${failed.join('\n')}`).toEqual([]);
   });
+
+  test('Given the production build under the Pages subpath, When the "Try to break it" page is opened from the hub, Then it renders with no failed asset requests', async ({ page }) => {
+    const failed = trackFailures(page);
+    await page.goto(PAGES_URL);
+    await page.getByRole('link', { name: 'Try to break it' }).click();
+    await expect(page).toHaveURL(`${PAGES_URL}break-it/`);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#bug-heading')).toBeVisible();
+    expect(failed, `failed requests under the deploy subpath:\n${failed.join('\n')}`).toEqual([]);
+  });
 });

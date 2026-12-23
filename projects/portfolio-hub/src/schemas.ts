@@ -70,6 +70,31 @@ export const LoopStatsSchema = z.object({
   appCount: z.number().int().min(0),
 });
 
+export const BreakItBugSchema = z
+  .object({
+    id: z.string().min(1),
+    target: z.string().min(1),
+    outcome: z.enum(['caught', 'flagged', 'missed']),
+    ruleId: z.string().min(1).optional(),
+    edits: z.array(z.object({ file: z.string().min(1), removed: z.array(z.string()), added: z.array(z.string()) })).min(1),
+    checks: z.array(z.object({
+      id: z.string().min(1),
+      status: z.enum(['blocked', 'passed', 'not-run']),
+      output: z.string().optional(),
+    })).min(1),
+  })
+  .refine((bug) => (bug.outcome === 'caught') === bug.checks.some((c) => c.status === 'blocked'), {
+    message: 'A bug is caught exactly when at least one check blocked it.',
+  });
+
+export const BreakItDataSchema = z.object({
+  commit: z.string().regex(/^[0-9a-f]{7}$/),
+  caughtByHarnessAlone: z.number().int().min(0),
+  bugs: z.array(BreakItBugSchema).min(1),
+});
+
+export type BreakItBug = z.infer<typeof BreakItBugSchema>;
+export type BreakItData = z.infer<typeof BreakItDataSchema>;
 export type ProjectMetrics = z.infer<typeof ProjectMetricsSchema>;
 export type ProjectSnippet = z.infer<typeof ProjectSnippetSchema>;
 export type MLPipelineStep = z.infer<typeof MLPipelineStepSchema>;
